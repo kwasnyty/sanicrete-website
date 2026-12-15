@@ -29,12 +29,12 @@
 
   // ---------- styles ----------
   var css = '' +
-    '#scc-btn{position:fixed;right:20px;bottom:20px;width:60px;height:60px;border-radius:50%;background:#1e3a5f;color:#fff;border:0;cursor:pointer;box-shadow:0 6px 24px rgba(21,41,66,.35);z-index:2147483000;display:flex;align-items:center;justify-content:center;transition:transform .2s,background .2s}' +
+    '#scc-btn{position:fixed;right:20px;bottom:20px;width:60px;height:60px;border-radius:50%;background:#1e3a5f;color:#fff;border:0;cursor:pointer;box-shadow:0 6px 24px rgba(21,41,66,.35);z-index:9990;display:flex;align-items:center;justify-content:center;transition:transform .2s,background .2s}' +
     '#scc-btn:hover{transform:scale(1.06);background:#152942}#scc-btn svg{width:28px;height:28px}' +
-    '#scc-tease{position:fixed;right:20px;bottom:92px;max-width:260px;background:#fff;color:#2d3748;border-radius:14px;padding:12px 34px 12px 14px;font:14px/1.45 "Open Sans",system-ui,sans-serif;box-shadow:0 8px 28px rgba(0,0,0,.16);z-index:2147483000;cursor:pointer;animation:scc-in .3s ease}' +
+    '#scc-tease{position:fixed;right:20px;bottom:92px;max-width:260px;background:#fff;color:#2d3748;border-radius:14px;padding:12px 34px 12px 14px;font:14px/1.45 "Open Sans",system-ui,sans-serif;box-shadow:0 8px 28px rgba(0,0,0,.16);z-index:9990;cursor:pointer;animation:scc-in .3s ease}' +
     '#scc-tease b{display:block;color:#1e3a5f;font-family:Montserrat,system-ui,sans-serif;margin-bottom:2px}' +
     '#scc-tease .x{position:absolute;top:6px;right:8px;border:0;background:none;font-size:18px;color:#999;cursor:pointer;line-height:1}' +
-    '#scc-panel{position:fixed;right:20px;bottom:92px;width:370px;max-width:calc(100vw - 24px);height:560px;max-height:calc(100vh - 120px);background:#fff;border-radius:16px;box-shadow:0 12px 48px rgba(21,41,66,.28);z-index:2147483001;display:none;flex-direction:column;overflow:hidden;font:15px/1.5 "Open Sans",system-ui,sans-serif;color:#2d3748;animation:scc-in .25s ease}' +
+    '#scc-panel{position:fixed;right:20px;bottom:92px;width:370px;max-width:calc(100vw - 24px);height:560px;max-height:calc(100vh - 120px);background:#fff;border-radius:16px;box-shadow:0 12px 48px rgba(21,41,66,.28);z-index:9991;display:none;flex-direction:column;overflow:hidden;font:15px/1.5 "Open Sans",system-ui,sans-serif;color:#2d3748;animation:scc-in .25s ease}' +
     '#scc-panel.open{display:flex}' +
     '@keyframes scc-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}' +
     '#scc-head{background:linear-gradient(135deg,#1e3a5f,#2d4a6f);color:#fff;padding:14px 16px;display:flex;align-items:center;gap:10px}' +
@@ -206,7 +206,8 @@
   function hideTease() { if (tease) { tease.remove(); tease = null; } }
   if (!SS.get('sc_chat_teased') && !conv && window.innerWidth > 520) {
     setTimeout(function () {
-      if (panel.classList.contains('open') || document.querySelector('.sc-popup-overlay.show, .signup-popup.show')) return;
+      var pop = document.getElementById('sc-popup');
+      if (panel.classList.contains('open') || (pop && getComputedStyle(pop).display !== 'none')) return;
       SS.set('sc_chat_teased', '1');
       tease = el('div', { id: 'scc-tease', role: 'button', tabindex: '0' });
       tease.innerHTML = '<b>Questions about your floor?</b>Ask here, we answer fast.<button class="x" type="button" aria-label="Dismiss">&times;</button>';

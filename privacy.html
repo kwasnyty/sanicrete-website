@@ -34,7 +34,6 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Open+Sans:wght@400;500;600&display=swap">
     <link rel="dns-prefetch" href="https://www.googletagmanager.com">
-    <link rel="dns-prefetch" href="https://code.tidio.co">
     <link rel="stylesheet" href="css/style.css">
 
     <script type="application/ld+json">
@@ -110,7 +109,7 @@
     <section class="page-hero">
         <div class="container">
             <h1>Privacy Policy</h1>
-            <p><strong>Last updated: November 16, 2026</strong></p>
+            <p><strong>Last updated: December 15, 2026</strong></p>
         </div>
     </section>
 
@@ -118,7 +117,7 @@
         <div class="container">
             <div class="blog-post-content" style="max-width:820px;margin:0 auto;">
 
-            <p style="color:#666;font-size:0.95rem;"><em>Last updated: November 16, 2026</em></p>
+            <p style="color:#666;font-size:0.95rem;"><em>Last updated: December 15, 2026</em></p>
 
             <p>SaniCrete ("we," "us," "our") manufactures and installs resinous and urethane cement flooring for food and beverage processing facilities. This policy explains what information we collect through <a href="https://www.sanicrete.com">www.sanicrete.com</a>, how we use it, and the choices you have.</p>
 
@@ -157,7 +156,7 @@
             <ul>
                 <li><strong>Google Analytics</strong> &mdash; website analytics</li>
                 <li><strong>Google Ads</strong> &mdash; advertising and conversion measurement</li>
-                <li><strong>Tidio</strong> &mdash; live chat</li>
+                <li><strong>Anthropic</strong> &mdash; its Claude AI answers website chat messages; chats are sent to Anthropic to generate replies</li>
                 <li><strong>Formspree</strong> &mdash; contact and quote form delivery</li>
                 <li><strong>Mailchimp</strong> &mdash; email list management and delivery</li>
                 <li><strong>Square</strong> &mdash; payment processing. Card details go directly to Square; <strong>we never see or store full card numbers.</strong></li>
@@ -261,8 +260,6 @@
         </div>
     </footer>
         <script src="js/nav.js"></script>
-<!-- Tidio Chatbot -->
-<script src="https://code.tidio.co/0c3o4c2iz6xfgpc2s9nu5ppsxlg6fzuf.js" async></script>
 <!-- SaniCrete conversion tracking -->
 <script>
 function scTrack(action, label, value){
@@ -281,14 +278,7 @@ window.SC_ADS_LABELS = {
   email_signup:     '',                        // <-- paste "Email Signup" label
   form_submit_lead: ''                         // <-- paste "Form Submit" label
 };
-// Tidio chat -> conversion
-document.addEventListener('tidioChat-ready', function(){
-  try{
-    tidioChatApi.on('messageFromVisitor', function(){
-      if(!window.__scChatTracked){ window.__scChatTracked=true; scTrack('chat_started','tidio',200); }
-    });
-  }catch(e){}
-});
 </script>
+<script src="/js/chat.js" defer></script>
 </body>
 </html>

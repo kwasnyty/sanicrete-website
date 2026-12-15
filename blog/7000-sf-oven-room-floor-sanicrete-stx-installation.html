@@ -37,7 +37,6 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Open+Sans:wght@400;500;600&display=swap">
     <link rel="dns-prefetch" href="https://www.googletagmanager.com">
-    <link rel="dns-prefetch" href="https://code.tidio.co">
     <link rel="stylesheet" href="../css/style.css">
 
     <script type="application/ld+json">
@@ -240,8 +239,6 @@
         </div>
     </footer>
         <script src="../js/nav.js"></script>
-    <!-- Tidio Chatbot -->
-    <script src="https://code.tidio.co/0c3o4c2iz6xfgpc2s9nu5ppsxlg6fzuf.js" async></script>
 <!-- SaniCrete conversion tracking -->
 <script>
 function scTrack(action, label, value){
@@ -260,16 +257,9 @@ window.SC_ADS_LABELS = {
   email_signup:     '',                        // <-- paste "Email Signup" label
   form_submit_lead: ''                         // <-- paste "Form Submit" label
 };
-// Tidio chat -> conversion
-document.addEventListener('tidioChat-ready', function(){
-  try{
-    tidioChatApi.on('messageFromVisitor', function(){
-      if(!window.__scChatTracked){ window.__scChatTracked=true; scTrack('chat_started','tidio',200); }
-    });
-  }catch(e){}
-});
 </script>
 <link rel="stylesheet" href="../css/signup-popup.css">
 <script src="../js/signup-popup.js" defer></script>
+<script src="/js/chat.js" defer></script>
 </body>
 </html>
