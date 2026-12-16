@@ -554,6 +554,13 @@
                                     <div class="checkbox-group"><input type="radio" id="auth-no" name="workAuthorized" value="No"><label for="auth-no">No</label></div>
                                 </div>
                             </div>
+                            <div class="form-group">
+                                <label>Can you pass a drug test and background check? Food plants require both for site access. *</label>
+                                <div class="radio-row">
+                                    <div class="checkbox-group"><input type="radio" id="screen-yes" name="drugBackground" value="Yes" required><label for="screen-yes">Yes</label></div>
+                                    <div class="checkbox-group"><input type="radio" id="screen-no" name="drugBackground" value="No"><label for="screen-no">No</label></div>
+                                </div>
+                            </div>
                         </div>
                         <div class="form-nav">
                             <button type="button" class="btn btn-outline" onclick="prevStep(1)">&larr; Back</button>
@@ -812,7 +819,7 @@
         h += '<p><strong>Position:</strong> ' + g('position') + '</p>';
         h += '<p><strong>Can travel 4 days to a month:</strong> ' + g('canTravel') + ' &nbsp; <strong>Nights/weekends/holidays:</strong> ' + g('shutdowns') + '</p>';
         h += '<p><strong>Reliable ride to the shop:</strong> ' + g('reliableTransport') + ' &nbsp; <strong>License:</strong> ' + g('license') + ' &nbsp; <strong>Clean 3-yr record:</strong> ' + g('cleanRecord') + '</p>';
-        h += '<p><strong>Truck and trailer:</strong> ' + g('truckTrailer') + ' &nbsp; <strong>Authorized to work in US:</strong> ' + g('workAuthorized') + '</p>';
+        h += '<p><strong>Truck and trailer:</strong> ' + g('truckTrailer') + ' &nbsp; <strong>Authorized to work in US:</strong> ' + g('workAuthorized') + ' &nbsp; <strong>Drug test and background check:</strong> ' + g('drugBackground') + '</p>';
         h += '<h4>Experience</h4>';
         h += '<p><strong>Years hands-on:</strong> ' + g('yearsExperience') + '</p>';
         h += '<p><strong>Done personally:</strong> ' + (skills.length ? esc(skills.join(', ')) : 'None checked') + '</p>';
@@ -849,6 +856,7 @@
         cleanRecord: '15. Clean driving record for the past 3 years?',
         truckTrailer: '16. How comfortable are you driving a truck with a trailer long distances?',
         workAuthorized: '17. Are you legally authorized to work in the United States?',
+        drugBackground: '17b. Can you pass a drug test and background check?',
         yearsExperience: '18. Years of hands-on trade or construction work',
         skills: '19. Checked everything they have personally done',
         machinesOperated: '20. Which floor prep machines or tools have you personally run?',

@@ -270,6 +270,31 @@
                             </select>
                         </div>
                         <div class="form-group">
+                            <label for="areaType">Type of Area</label>
+                            <select id="areaType" name="Type of area">
+                                <option value="">Select...</option>
+                                <option>Processing / production (wet)</option>
+                                <option>Freezer or cooler</option>
+                                <option>Kitchen / cook room (hot washdown)</option>
+                                <option>Dry storage / warehouse</option>
+                                <option>Loading dock</option>
+                                <option>Locker room / restroom</option>
+                                <option>Several areas</option>
+                                <option>Other / not sure</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="shutdownWindow">Shutdown Window for the Install</label>
+                            <select id="shutdownWindow" name="Shutdown window">
+                                <option value="">Select...</option>
+                                <option>A weekend</option>
+                                <option>About a week</option>
+                                <option>Longer / flexible</option>
+                                <option>Area is empty or new construction</option>
+                                <option>Not sure yet</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
                             <label>What's going on with the floor? <span style="font-weight:400;color:var(--dark-gray);">(check all that apply)</span></label>
                             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:6px 20px;margin-top:8px;">
                                 <div class="checkbox-group"><input type="checkbox" id="fp1" name="Floor problems" value="Coating peeling or delaminating"><label for="fp1">Coating peeling or delaminating</label></div>
