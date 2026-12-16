@@ -41,9 +41,38 @@
       });
   }
 
+  // ---- Cloudflare Turnstile: invisible bot check (only shows a checkbox to suspicious visitors) ----
+  var SITEKEY = window.SC_TURNSTILE_SITEKEY || '0x4AAAAAAGx1zZ8Wivj7LKSj';
+  function loadTurnstile() {
+    if (window.SC_TURNSTILE_OFF || document.getElementById('sc-ts-js')) return;
+    var s = document.createElement('script');
+    s.id = 'sc-ts-js'; s.async = true; s.defer = true;
+    s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js';
+    document.head.appendChild(s);
+  }
+  function addWidget(form) {
+    if (window.SC_TURNSTILE_OFF || form.querySelector('.cf-turnstile')) return;
+    var d = document.createElement('div');
+    d.className = 'cf-turnstile';
+    d.setAttribute('data-sitekey', SITEKEY);
+    d.setAttribute('data-appearance', 'interaction-only');
+    d.setAttribute('data-size', 'flexible');
+    d.style.margin = '8px 0';
+    var btn = form.querySelector('[type=submit]');
+    if (btn && btn.parentNode) btn.parentNode.insertBefore(d, btn); else form.appendChild(d);
+  }
+  function tokenOf(form) { var t = form.querySelector('[name="cf-turnstile-response"]'); return t ? t.value : ''; }
+  // Wait (max ~8 s) for the Turnstile token so a fast submit doesn't go out without it.
+  function whenToken(form, cb) {
+    if (window.SC_TURNSTILE_OFF || !form.querySelector('.cf-turnstile')) return cb();
+    var start = Date.now();
+    (function poll() { if (tokenOf(form) || Date.now() - start > 8000) return cb(); setTimeout(poll, 250); })();
+  }
+
   function wire(form) {
     var id = form.getAttribute('data-sc-form');
     form.setAttribute('action', API + '/form/' + id);
+    addWidget(form);
     form.addEventListener('submit', function (e) {
       if (e.defaultPrevented || form.__scSending) return;   // page validation said no, or already handled
       hidden(form, '_t', String(Date.now() - loadedAt));
@@ -51,17 +80,20 @@
       try { hidden(form, '_ref', sessionStorage.getItem('sc_ref') || ''); } catch (err) {}
 
       var inputs = Array.prototype.filter.call(form.querySelectorAll('input[type=file]'), function (i) { return i.files && i.files.length; });
-      if (!inputs.length || !window.fetch || !window.FormData) return;   // plain post
+      var needToken = !window.SC_TURNSTILE_OFF && form.querySelector('.cf-turnstile') && !tokenOf(form);
+      if ((!inputs.length && !needToken) || !window.fetch || !window.FormData) return;   // plain post
 
       e.preventDefault();
       form.__scSending = true;
       var btn = form.querySelector('[type=submit]');
       var label = btn && btn.innerHTML;
-      if (btn) { btn.disabled = true; btn.innerHTML = 'Uploading photo…'; }
+      if (btn) { btn.disabled = true; btn.innerHTML = inputs.length ? 'Uploading photo…' : 'Sending…'; }
 
       var jobs = [];
       inputs.forEach(function (i) { Array.prototype.forEach.call(i.files, function (f) { jobs.push(uploadOne(f)); }); });
+      jobs.push(new Promise(function (res) { whenToken(form, function () { res(null); }); }));
       Promise.all(jobs).then(function (keys) {
+        keys = keys.filter(Boolean);
         keys.forEach(function (k) { var h = document.createElement('input'); h.type = 'hidden'; h.name = '_upload'; h.value = k; form.appendChild(h); });
         inputs.forEach(function (i) { i.disabled = true; });   // photo already in S3, don't send it twice
       }).catch(function (err) {
@@ -74,6 +106,10 @@
     });
   }
 
-  function init() { Array.prototype.forEach.call(document.querySelectorAll('form[data-sc-form]'), wire); }
+  function init() {
+    var forms = document.querySelectorAll('form[data-sc-form]');
+    Array.prototype.forEach.call(forms, wire);
+    if (forms.length) loadTurnstile();
+  }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
