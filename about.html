@@ -174,16 +174,85 @@
                         <div class="stat-label">Projects Completed</div>
                     </div>
                     <div class="stat">
-                        <div class="stat-number">50</div>
+                        <div class="stat-number">42</div>
                         <div class="stat-label">States Served</div>
                     </div>
                     <div class="stat">
                         <div class="stat-number">5</div>
-                        <div class="stat-label">Year Warranty</div>
+                        <div class="stat-label">Year Warranty on STX &amp; SL</div>
                     </div>
                 </div>
             </div>
         </section>
+
+        <!-- ===== Where We've Worked map (uses the site's own .section / .section-title classes) ===== -->
+        <style>
+        #where-we-work .wmap-card{position:relative;background:#fff;border-radius:16px;box-shadow:0 4px 20px rgba(30,58,95,.15);overflow:hidden}
+        #where-we-work svg{display:block;width:100%;height:auto}
+        #where-we-work .st{fill:#e0e4ea;stroke:#fff;stroke-width:.9;cursor:pointer}
+        #where-we-work .st.w{fill:#b4c2d3}
+        #where-we-work .st:hover{fill:#a3b3c8}
+        #where-we-work .b{fill:#2563EB;fill-opacity:.85;stroke:#fff;stroke-width:1;cursor:pointer}
+        #where-we-work .b.o{fill:#1e3a5f;fill-opacity:.6}
+        #where-we-work .b.sel{stroke:#1e3a5f;stroke-width:2.5}
+        #where-we-work .wmap-tip{position:absolute;left:16px;bottom:16px;max-width:calc(100% - 32px);background:#fff;border-radius:12px;padding:12px 16px;box-shadow:0 10px 40px rgba(30,58,95,.2);font-size:.95rem;color:#2d3748}
+        #where-we-work .wmap-tip b{display:block;font-family:'Montserrat',sans-serif;font-weight:700;color:#1e3a5f}
+        #where-we-work .wmap-tip span{color:#4a5568}
+        #where-we-work .wmap-key{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 24px;margin-top:18px;color:#4a5568;font-size:.9rem}
+        #where-we-work .wmap-key i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+        #where-we-work .wmap-load{padding:40px;text-align:center;color:#4a5568}
+        @media(max-width:600px){#where-we-work .wmap-tip{position:static;box-shadow:none;border-radius:0;border-top:1px solid #e0e4ea;max-width:none}}
+        </style>
+        <section class="section section-alt" id="where-we-work">
+            <div class="container">
+                <div class="section-title">
+                    <h2>Where We've Worked</h2>
+                    <p id="wmap-sub">Floors in 42 states, plus Puerto Rico, Guatemala and Jamaica. Tap a dot or a state.</p>
+                </div>
+                <div class="wmap-card">
+                    <div class="wmap-load" id="wmap-load">Loading map…</div>
+                    <svg id="wmap-svg" viewBox="0 0 975 610" role="img" aria-label="US map of regions where SaniCrete has installed floors"></svg>
+                    <div class="wmap-tip" id="wmap-tip"><b>Meat, poultry, dairy, beverage and bakery plants</b><span>Dots are grouped by region, not exact locations.</span></div>
+                </div>
+                <div class="wmap-key"><span><i style="background:#2563EB"></i>Recent installs</span><span><i style="background:#1e3a5f;opacity:.6"></i>Earlier work</span><span>Bigger dot = more sites</span><span>Shaded state = work on record</span></div>
+            </div>
+        </section>
+        
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+        <script data-base="where-we-work/">
+        {
+        const BASE=document.currentScript.dataset.base||'';
+        const $=id=>document.getElementById(id);
+        const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        const proj=d3.geoAlbersUsa().scale(1300).translate([487.5,305]);
+        const svg=d3.select('#wmap-svg'),gs=svg.append('g'),gb=svg.append('g');
+        const NM={AL:'Alabama',AK:'Alaska',AZ:'Arizona',AR:'Arkansas',CA:'California',CO:'Colorado',CT:'Connecticut',DE:'Delaware',FL:'Florida',GA:'Georgia',HI:'Hawaii',ID:'Idaho',IL:'Illinois',IN:'Indiana',IA:'Iowa',KS:'Kansas',KY:'Kentucky',LA:'Louisiana',ME:'Maine',MD:'Maryland',MA:'Massachusetts',MI:'Michigan',MN:'Minnesota',MS:'Mississippi',MO:'Missouri',MT:'Montana',NE:'Nebraska',NV:'Nevada',NH:'New Hampshire',NJ:'New Jersey',NM:'New Mexico',NY:'New York',NC:'North Carolina',ND:'North Dakota',OH:'Ohio',OK:'Oklahoma',OR:'Oregon',PA:'Pennsylvania',RI:'Rhode Island',SC:'South Carolina',SD:'South Dakota',TN:'Tennessee',TX:'Texas',UT:'Utah',VT:'Vermont',VA:'Virginia',WA:'Washington',WV:'West Virginia',WI:'Wisconsin',WY:'Wyoming',DC:'District of Columbia'};
+        const AB={1:'AL',2:'AK',4:'AZ',5:'AR',6:'CA',8:'CO',9:'CT',10:'DE',11:'DC',12:'FL',13:'GA',15:'HI',16:'ID',17:'IL',18:'IN',19:'IA',20:'KS',21:'KY',22:'LA',23:'ME',24:'MD',25:'MA',26:'MI',27:'MN',28:'MS',29:'MO',30:'MT',31:'NE',32:'NV',33:'NH',34:'NJ',35:'NM',36:'NY',37:'NC',38:'ND',39:'OH',40:'OK',41:'OR',42:'PA',44:'RI',45:'SC',46:'SD',47:'TN',48:'TX',49:'UT',50:'VT',51:'VA',53:'WA',54:'WV',55:'WI',56:'WY'};
+        const tip=(t,s)=>{$('wmap-tip').innerHTML=`<b>${esc(t)}</b><span>${esc(s)}</span>`};
+        const pl=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+        Promise.all([fetch(BASE+'states.json').then(r=>r.json()),fetch(BASE+'data.json').then(r=>r.json())]).then(([us,D])=>{
+         $('wmap-load').remove();
+         const worked=Object.keys(D.states).filter(s=>s!=='PR');
+         const I=D.intl||[];
+         $('wmap-sub').textContent=`Floors in ${worked.length} states`+(I.length?', plus '+(I.length>1?I.slice(0,-1).join(', ')+' and '+I.at(-1):I[0]):'')+'. Tap a dot or a state.';
+         const figs=$('wmap-figs');
+         if(figs){const f=[[Math.floor(D.total/50)*50+'+','Plants and Sites'],[worked.length,'States'],['Millions','Square Feet Installed'],['1990','Family Owned Since']];
+          figs.innerHTML=f.map(([n,t])=>`<div class="stat"><div class="stat-number">${esc(n)}</div><div class="stat-label">${esc(t)}</div></div>`).join('')}
+         gs.selectAll('path').data(topojson.feature(us,us.objects.states).features).join('path')
+          .attr('class',x=>'st'+(D.states[AB[+x.id]]?' w':'')).attr('d',d3.geoPath())
+          .on('click',(e,x)=>{const a=AB[+x.id],n=D.states[a]||0;gb.selectAll('circle').classed('sel',false);tip(NM[a]||x.properties.name,n?pl(n,'site')+' on record':'No work on record yet')});
+         const r=d3.scaleSqrt().domain([1,d3.max(D.bins,b=>b[2])]).range([3.5,26]);
+         const B=D.bins.map(b=>({xy:proj([b[1],b[0]]),n:b[2],rc:b[3],f:b[4],ic:b[5],rs:b[6]})).filter(b=>b.xy).sort((a,b)=>b.n-a.n);
+         gb.selectAll('circle').data(B).join('circle').attr('class',b=>'b'+(b.rc?'':' o')).attr('cx',b=>b.xy[0]).attr('cy',b=>b.xy[1]).attr('r',b=>r(b.n))
+          .on('click',function(e,b){e.stopPropagation();gb.selectAll('circle').classed('sel',false);d3.select(this).classed('sel',true);
+           const parts=[b.f&&pl(b.f,'food and beverage site'),b.ic&&pl(b.ic,'industrial or commercial site'),b.rs&&pl(b.rs,'residential job')].filter(Boolean);
+           tip(`${pl(b.n,'site')} in this area`,(b.rc?`${b.rc} with recent installs. `:'')+parts.join(', ')+'.')});
+        }).catch(()=>{$('wmap-load').textContent='Map data failed to load. Try reloading.'});
+        }
+        
+        </script>
+        <!-- ===== end Where We've Worked map ===== -->
 
         <section class="section">
             <div class="container">
