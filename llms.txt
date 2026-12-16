@@ -17,7 +17,6 @@ Key facts:
 - [Contact / Request a Quote](https://www.sanicrete.com/contact.html): Phone, address and quote request form.
 
 ## Flooring systems
-- [Food Processing Flooring](https://www.sanicrete.com/food-processing/flooring.html): Overview of seamless urethane cement and resinous floors for food plants: washdown, thermal shock, drains, slopes, coves, shutdown installs.
 - [SaniCrete STX](https://www.sanicrete.com/products/sanicrete-stx.html): Heavy-duty 3/8 in. urethane cement with patented stainless steel wire reinforcement for kill floors, processing and docks.
 - [SaniCrete SL](https://www.sanicrete.com/products/sanicrete-sl.html): Self-leveling urethane cement with non-slip matte finish for wet production, washdown and chemical areas.
 - [SaniCrete HF](https://www.sanicrete.com/products/sanicrete-hf.html): Heavy-duty urethane cement for high-traffic processing areas.
@@ -46,7 +45,7 @@ Key facts:
 
 ## Guides
 - [Cementitious Urethane vs. Epoxy](https://www.sanicrete.com/blog/cementitious-urethane-vs-epoxy.html): Side-by-side comparison for food plants: thermal shock, washdown, chemicals, cure time, cost.
-- [USDA Flooring Requirements](https://www.sanicrete.com/blog/usda-flooring-requirements.html): What USDA and FDA expect from food plant floors.
+- [USDA Flooring Requirements for Food Plants](https://www.sanicrete.com/blog/usda-flooring-requirements.html): USDA does not approve flooring brands; what FSIS (9 CFR 416.2) and FDA (21 CFR 117.20) require of food plant floors, with a checklist and FAQ.
 - [Choosing Food Processing Flooring](https://www.sanicrete.com/blog/choosing-food-processing-flooring.html): How to evaluate urethane concrete, epoxy and other options.
 - [Thermal Shock Resistance](https://www.sanicrete.com/blog/thermal-shock-resistance-flooring.html): Why hot washdowns destroy epoxy and how urethane cement handles them.
 - [Slip Resistance in Food Plants](https://www.sanicrete.com/blog/slip-resistance-food-processing-floors.html): Coefficient of friction, testing and texture selection.

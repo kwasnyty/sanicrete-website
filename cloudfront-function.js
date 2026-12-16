@@ -50,7 +50,9 @@ function handler(event) {
         '/info/sl-stx-data/unsealed-color-selection.pdf': '/downloads/sanicrete-unsealed-color-guide.pdf',
         '/info/sl-stx-data/sealed-color-selection.pdf': '/downloads/sanicrete-sealed-color-guide.pdf',
         '/info/sanicoat-data/SaniCoatTDS.pdf': '/downloads/sanicoat-150p-tds.pdf',
-        '/info/saniflake-data/premier-color.pdf': '/downloads/saniflake-premier-color-guide.jpg'
+        '/info/saniflake-data/premier-color.pdf': '/downloads/saniflake-premier-color-guide.jpg',
+        // Merged duplicate USDA guide (12/16/26)
+        '/blog/usda-food-plant-flooring-requirements.html': '/blog/usda-flooring-requirements.html'
     };
     if (redirects[uri]) {
         return {
