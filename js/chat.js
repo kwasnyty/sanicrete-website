@@ -51,6 +51,11 @@
     '.scc-visitor{background:#2563EB;color:#fff;margin-left:auto;border-bottom-right-radius:4px}' +
     '.scc-typing{display:inline-flex;gap:4px;padding:12px 14px}.scc-typing i{width:7px;height:7px;border-radius:50%;background:#a0aec0;animation:scc-b 1.2s infinite}.scc-typing i:nth-child(2){animation-delay:.15s}.scc-typing i:nth-child(3){animation-delay:.3s}' +
     '@keyframes scc-b{0%,60%,100%{opacity:.35;transform:none}30%{opacity:1;transform:translateY(-3px)}}' +
+    '.scc-card{background:#fff;border:1px solid #c7d7fb;border-radius:14px;padding:12px;margin:0 0 10px;font-size:14px}' +
+    '.scc-card b{display:block;color:#1e3a5f;margin-bottom:6px;font-size:14px}' +
+    '.scc-card input{width:100%;box-sizing:border-box;border:1px solid #e0e4ea;border-radius:9px;padding:8px 10px;font:14px "Open Sans",system-ui,sans-serif;margin:0 0 6px}' +
+    '.scc-card .row{display:flex;gap:6px;align-items:center}.scc-card button{border:0;border-radius:9px;padding:8px 12px;font:600 13px "Open Sans",system-ui,sans-serif;cursor:pointer}' +
+    '.scc-card .go{background:#2563EB;color:#fff}.scc-card .no{background:none;color:#6b7280}.scc-card .err{color:#c53030;font-size:12.5px;margin-top:4px}' +
     '#scc-chips{display:flex;flex-wrap:wrap;gap:6px;padding:4px 14px 10px;background:#f5f7fa}' +
     '#scc-chips button{border:1px solid #2563EB;color:#2563EB;background:#fff;border-radius:16px;padding:6px 12px;font:600 13px "Open Sans",system-ui,sans-serif;cursor:pointer}#scc-chips button:hover{background:#2563EB;color:#fff}' +
     '#scc-form{display:flex;align-items:flex-end;gap:8px;padding:10px 12px;border-top:1px solid #e0e4ea;background:#fff}' +
@@ -204,6 +209,7 @@
           : r.status === 'live' ? []
           : [{ role: 'ai', text: r.error === 'empty message' ? 'Type a question and press send.' : 'Sorry, something went wrong on our end. Please call 734-550-9445 or email info@sanicrete.com.' }];
         msgs.forEach(function (m) { cache.push(m); addBubble(m); });
+        if (r.askContact) contactCard();
         save(); setHeader(); scroll(); startPoll();
       })
       .catch(function () {
@@ -212,6 +218,32 @@
         addBubble(m); scroll();
       })
       .then(function () { busy = false; send.disabled = false; });
+  }
+
+  // ---------- "want a follow-up?" card (shown once per chat, after the 2nd question) ----------
+  function contactCard() {
+    if (!conv || log.querySelector('.scc-card')) return;
+    var card = el('div', { 'class': 'scc-card' });
+    card.innerHTML = '<b>Want someone from SaniCrete to follow up?</b>' +
+      '<input class="nm" placeholder="Name (optional)" autocomplete="name" maxlength="80">' +
+      '<input class="ct" placeholder="Email or phone" autocomplete="email" maxlength="120">' +
+      '<div class="row"><button type="button" class="go">Send</button><button type="button" class="no">No thanks</button></div><div class="err"></div>';
+    log.appendChild(card); scroll();
+    card.querySelector('.no').onclick = function () { card.remove(); };
+    card.querySelector('.go').onclick = function () {
+      var b = this; b.disabled = true;
+      fetch(API + '/chat/' + encodeURIComponent(conv.id) + '/contact', { method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ token: conv.token, name: card.querySelector('.nm').value, contact: card.querySelector('.ct').value }) })
+        .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+        .then(function (x) {
+          if (!x.ok) { card.querySelector('.err').textContent = x.j.error || 'Please check that and try again.'; b.disabled = false; return; }
+          card.remove(); if (x.j.status) status = x.j.status;
+          (x.j.messages || []).forEach(function (m) { cache.push(m); addBubble(m); });
+          save(); setHeader(); scroll(); startPoll();
+          try { if (typeof window.scTrack === 'function') window.scTrack('chat_contact', 'sc-chat', 150); } catch (e) {}
+        })
+        .catch(function () { card.querySelector('.err').textContent = "Couldn't send. Please try again."; b.disabled = false; });
+    };
   }
 
   // ---------- teaser (once per visit, desktop, after 25 s) ----------
