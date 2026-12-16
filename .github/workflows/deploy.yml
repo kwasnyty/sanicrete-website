@@ -19,7 +19,38 @@ jobs:
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: us-east-1
 
-      - name: Sync all files to S3
+      # Typed uploads run FIRST so every object gets its Cache-Control header.
+      # (A fresh checkout makes every local file newer than S3, so these re-upload
+      # everything each deploy; the final --delete sync then skips them because
+      # S3 now holds the newer copy. Running header syncs AFTER the main sync
+      # silently skipped every file, which is why the live site had no caching.)
+      - name: Upload HTML (1 hour)
+        run: |
+          aws s3 sync . s3://${{ secrets.AWS_S3_BUCKET }} \
+            --exclude "*" --include "*.html" --exclude ".git/*" --exclude ".github/*" --exclude ".claude/*" \
+            --cache-control "public, max-age=3600" \
+            --content-type "text/html; charset=utf-8"
+
+      - name: Upload CSS/JS (1 week)
+        run: |
+          aws s3 sync . s3://${{ secrets.AWS_S3_BUCKET }} \
+            --exclude "*" --include "css/*.css" --include "js/*.js" \
+            --cache-control "public, max-age=604800"
+
+      - name: Upload images/downloads/videos (30 days)
+        run: |
+          aws s3 sync . s3://${{ secrets.AWS_S3_BUCKET }} \
+            --exclude "*" --include "images/*" --include "downloads/*" --include "videos/*" \
+            --cache-control "public, max-age=2592000"
+
+      - name: Upload XML (1 hour)
+        run: |
+          aws s3 sync . s3://${{ secrets.AWS_S3_BUCKET }} \
+            --exclude "*" --include "*.xml" --exclude ".git/*" --exclude ".github/*" \
+            --cache-control "public, max-age=3600" \
+            --content-type "application/xml"
+
+      - name: Sync everything else and remove deleted files
         run: |
           aws s3 sync . s3://${{ secrets.AWS_S3_BUCKET }} \
             --delete \
@@ -30,44 +61,8 @@ jobs:
             --exclude "IMAGE-GUIDE.md" \
             --exclude "README.md" \
             --exclude ".claude/*" \
-            --exclude "cloudfront-function.js"
-
-      - name: Set cache headers for HTML (1 hour)
-        run: |
-          aws s3 sync . s3://${{ secrets.AWS_S3_BUCKET }} \
-            --exclude "*" \
-            --include "*.html" \
-            --cache-control "public, max-age=3600" \
-            --content-type "text/html; charset=utf-8" \
-            --metadata-directive REPLACE
-
-      - name: Set cache headers for CSS/JS (1 week)
-        run: |
-          aws s3 sync . s3://${{ secrets.AWS_S3_BUCKET }} \
-            --exclude "*" \
-            --include "css/*.css" \
-            --include "js/*.js" \
-            --cache-control "public, max-age=604800" \
-            --metadata-directive REPLACE
-
-      - name: Set cache headers for images/downloads/videos (30 days)
-        run: |
-          aws s3 sync . s3://${{ secrets.AWS_S3_BUCKET }} \
-            --exclude "*" \
-            --include "images/*" \
-            --include "downloads/*" \
-            --include "videos/*" \
-            --cache-control "public, max-age=2592000" \
-            --metadata-directive REPLACE
-
-      - name: Set cache headers for XML files (1 hour)
-        run: |
-          aws s3 sync . s3://${{ secrets.AWS_S3_BUCKET }} \
-            --exclude "*" \
-            --include "*.xml" \
-            --cache-control "public, max-age=3600" \
-            --content-type "application/xml" \
-            --metadata-directive REPLACE
+            --exclude "cloudfront-function.js" \
+            --cache-control "public, max-age=3600"
 
       - name: Invalidate CloudFront cache
         run: |

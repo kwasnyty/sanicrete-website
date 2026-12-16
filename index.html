@@ -38,13 +38,28 @@
     
     <!-- Structured Data -->
     <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
     {
-      "@context": "https://schema.org",
-      "@type": "Organization",
+      "@type": [
+        "Organization",
+        "HomeAndConstructionBusiness"
+      ],
+      "@id": "https://www.sanicrete.com/#org",
       "name": "SaniCrete",
-      "url": "https://www.sanicrete.com",
+      "url": "https://www.sanicrete.com/",
       "logo": "https://www.sanicrete.com/images/logo.png",
-      "description": "Manufacturer and installer of USDA-compliant flooring systems for food processing facilities",
+      "image": "https://www.sanicrete.com/images/og/og-about.jpg",
+      "description": "Family-owned manufacturer and installer of seamless urethane cement and resinous flooring for USDA- and FDA-inspected food and beverage processing plants nationwide. Own trained crews, no subcontractors.",
+      "slogan": "One Throat To Choke",
+      "foundingDate": "1990",
+      "founder": {
+        "@type": "Person",
+        "name": "Keith Kwasny"
+      },
+      "telephone": "+1-734-550-9445",
+      "email": "info@sanicrete.com",
       "address": {
         "@type": "PostalAddress",
         "streetAddress": "11236 Lemen Industrial, Suite C",
@@ -53,14 +68,32 @@
         "postalCode": "48189",
         "addressCountry": "US"
       },
-      "telephone": "+1-734-550-9445",
-      "foundingDate": "1990",
-      "founder": {
-        "@type": "Person",
-        "name": "Keith Kwasny"
+      "areaServed": {
+        "@type": "Country",
+        "name": "United States"
+      },
+      "knowsAbout": [
+        "urethane cement flooring",
+        "cementitious urethane",
+        "food processing plant flooring",
+        "USDA and FDA sanitary flooring",
+        "resinous flooring",
+        "floor sloping and drains",
+        "cove base"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://www.sanicrete.com/#website",
+      "url": "https://www.sanicrete.com/",
+      "name": "SaniCrete",
+      "publisher": {
+        "@id": "https://www.sanicrete.com/#org"
       }
     }
-    </script>
+  ]
+}
+</script>
     
     <!-- Google Analytics -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-8KY0FN705H"></script>
@@ -87,7 +120,9 @@
   "duration": "PT1M1S",
   "contentUrl": "https://www.sanicrete.com/videos/sanicrete-intro.mp4",
   "embedUrl": "https://www.youtube.com/embed/ADHQw95kv2Q",
-  "publisher": { "@type": "Organization", "name": "SaniCrete", "logo": { "@type": "ImageObject", "url": "https://www.sanicrete.com/images/logo.png" } }
+  "publisher": {
+    "@id": "https://www.sanicrete.com/#org"
+  }
 }
 </script>
 </head>
@@ -150,7 +185,7 @@
             <div class="hero-content">
                 <h1>The Sanitary Seamless Solution</h1>
                 <p class="hero-tagline">One Throat to Choke™ — We manufacture it. We install it. We guarantee it.</p>
-                <p>For over 30 years, SaniCrete has been the trusted partner for food and beverage processors nationwide. As one of the few vertically integrated manufacturer and installer of resinous flooring systems, we deliver unmatched quality, accountability, and a 5-year no-hassle warranty.</p>
+                <p>For over 30 years, SaniCrete has been the trusted partner for food and beverage processors nationwide. As one of the few vertically integrated manufacturers and installer of resinous flooring systems, we deliver unmatched quality, accountability, and a 5-year no-hassle warranty.</p>
                 <div class="hero-buttons">
                     <a href="contact.html" class="btn btn-primary">Request a Quote →</a>
                     <a href="about.html" class="btn btn-secondary">Our Story</a>
@@ -196,24 +231,24 @@
                     <p>Companies across the nation rely on SaniCrete flooring</p>
                 </div>
                 <div class="client-logos">
-                    <img src="images/logos/tyson.png" alt="Tyson Foods" loading="lazy" decoding="async">
-                    <img loading="lazy" src="images/logos/jbs.png" alt="JBS">
-                    <img loading="lazy" src="images/logos/smithfield.png" alt="Smithfield">
-                    <img loading="lazy" src="images/logos/dfa.png" alt="Dairy Farmers of America" style="height: 45px; max-width: 150px;">
-                    <img loading="lazy" src="images/logos/agropur.png" alt="Agropur" style="height: 45px; max-width: 150px;">
-                    <img loading="lazy" src="images/logos/casefarms.png" alt="Case Farms">
-                    <img loading="lazy" src="images/logos/symrise.png" alt="Symrise">
-                    <img loading="lazy" src="images/logos/ctifoods.png" alt="CTI Foods">
-                    <img loading="lazy" src="images/logos/osi.png" alt="OSI Group">
-                    <img loading="lazy" src="images/logos/monogram.png" alt="Monogram Foods">
-                    <img loading="lazy" src="images/logos/claxtonpoultry.png" alt="Claxton Poultry">
-                    <img loading="lazy" src="images/logos/cooperfarms.png" alt="Cooper Farms">
-                    <img loading="lazy" src="images/logos/dakotaprovisions.png" alt="Dakota Provisions">
-                    <img loading="lazy" src="images/logos/tulkoff.png" alt="Tulkoff">
-                    <img loading="lazy" src="images/logos/waynefarms.png" alt="Wayne Farms">
-                    <img loading="lazy" src="images/logos/hormel.png" alt="Hormel Foods">
-                    <img loading="lazy" src="images/logos/kdp.png" alt="Keurig Dr Pepper">
-                    <img loading="lazy" src="images/logos/foremostfarms.png" alt="Foremost Farms USA" class="logo-tall">
+                    <img src="images/logos/tyson.png" alt="Tyson Foods" loading="lazy" decoding="async" width="1552" height="734">
+                    <img loading="lazy" src="images/logos/jbs.png" alt="JBS" width="1552" height="616">
+                    <img loading="lazy" src="images/logos/smithfield.png" alt="Smithfield" width="1540" height="577">
+                    <img loading="lazy" src="images/logos/dfa.png" alt="Dairy Farmers of America" style="height: 45px; max-width: 150px;" width="600" height="600">
+                    <img loading="lazy" src="images/logos/agropur.png" alt="Agropur" style="height: 45px; max-width: 150px;" width="3000" height="2000">
+                    <img loading="lazy" src="images/logos/casefarms.png" alt="Case Farms" width="396" height="158">
+                    <img loading="lazy" src="images/logos/symrise.png" alt="Symrise" width="1546" height="383">
+                    <img loading="lazy" src="images/logos/ctifoods.png" alt="CTI Foods" width="214" height="60">
+                    <img loading="lazy" src="images/logos/osi.png" alt="OSI Group" width="600" height="400">
+                    <img loading="lazy" src="images/logos/monogram.png" alt="Monogram Foods" width="2406" height="1024">
+                    <img loading="lazy" src="images/logos/claxtonpoultry.png" alt="Claxton Poultry" width="995" height="1024">
+                    <img loading="lazy" src="images/logos/cooperfarms.png" alt="Cooper Farms" width="300" height="300">
+                    <img loading="lazy" src="images/logos/dakotaprovisions.png" alt="Dakota Provisions" width="426" height="146">
+                    <img loading="lazy" src="images/logos/tulkoff.png" alt="Tulkoff" width="782" height="388">
+                    <img loading="lazy" src="images/logos/waynefarms.png" alt="Wayne Farms" width="768" height="288">
+                    <img loading="lazy" src="images/logos/hormel.png" alt="Hormel Foods" width="498" height="184">
+                    <img loading="lazy" src="images/logos/kdp.png" alt="Keurig Dr Pepper" width="993" height="322">
+                    <img loading="lazy" src="images/logos/foremostfarms.png" alt="Foremost Farms USA" class="logo-tall" width="1253" height="721">
                 </div>
             </div>
         </section>
@@ -226,7 +261,7 @@
                 </div>
                 <div class="card-grid">
                     <a href="industries/meat-poultry.html" class="card">
-                        <div class="card-image"><img loading="lazy" src="images/card-meat-poultry.jpg" alt="Completed SaniCrete STX floor in meat processing facility"></div>
+                        <div class="card-image"><img loading="lazy" src="images/card-meat-poultry.jpg" alt="Completed SaniCrete STX floor in meat processing facility" width="600" height="400"></div>
                         <div class="card-content">
                             <h3>Meat & Poultry Processing</h3>
                             <p>USDA-compliant flooring that withstands blood, fats, thermal shock, and aggressive sanitation.</p>
@@ -234,7 +269,7 @@
                         </div>
                     </a>
                     <a href="industries/dairy-cheese.html" class="card">
-                        <div class="card-image"><img loading="lazy" src="images/card-dairy.jpg" alt="SaniCrete flooring in dairy processing facility"></div>
+                        <div class="card-image"><img loading="lazy" src="images/card-dairy.jpg" alt="SaniCrete flooring in dairy processing facility" width="600" height="400"></div>
                         <div class="card-content">
                             <h3>Dairy & Cheese Production</h3>
                             <p>Acid-resistant systems for lactic acid, hot washdowns, and wet environments.</p>
@@ -242,7 +277,7 @@
                         </div>
                     </a>
                     <a href="industries/brewery-beverage.html" class="card">
-                        <div class="card-image"><img loading="lazy" src="images/card-winery.jpg" alt="SaniCrete flooring in winery and beverage facility"></div>
+                        <div class="card-image"><img loading="lazy" src="images/card-winery.jpg" alt="SaniCrete flooring in winery and beverage facility" width="600" height="400"></div>
                         <div class="card-content">
                             <h3>Breweries & Beverage</h3>
                             <p>Chemical-resistant flooring for brewing, bottling, and high-moisture areas.</p>
@@ -250,7 +285,7 @@
                         </div>
                     </a>
                     <a href="industries/bakery-food.html" class="card">
-                        <div class="card-image"><img loading="lazy" src="images/card-bakery.jpg" alt="SaniCrete STX flooring in food manufacturing facility"></div>
+                        <div class="card-image"><img loading="lazy" src="images/card-bakery.jpg" alt="SaniCrete STX flooring in food manufacturing facility" width="600" height="400"></div>
                         <div class="card-content">
                             <h3>Bakeries & Food Manufacturing</h3>
                             <p>Durable surfaces resisting flour, sugars, oils, and temperature extremes.</p>
@@ -258,7 +293,7 @@
                         </div>
                     </a>
                     <a href="industries/seafood.html" class="card">
-                        <div class="card-image"><img loading="lazy" src="images/card-seafood.jpg" alt="SaniCrete blue flooring in seafood processing facility"></div>
+                        <div class="card-image"><img loading="lazy" src="images/card-seafood.jpg" alt="SaniCrete blue flooring in seafood processing facility" width="600" height="400"></div>
                         <div class="card-content">
                             <h3>Seafood Processing</h3>
                             <p>Slip-resistant, antimicrobial flooring for constant moisture environments.</p>
@@ -266,7 +301,7 @@
                         </div>
                     </a>
                     <a href="industries/cold-storage.html" class="card">
-                        <div class="card-image"><img loading="lazy" src="images/card-cold-storage.jpg" alt="SaniCrete STX red flooring in cold storage facility"></div>
+                        <div class="card-image"><img loading="lazy" src="images/card-cold-storage.jpg" alt="SaniCrete STX red flooring in cold storage facility" width="600" height="400"></div>
                         <div class="card-content">
                             <h3>Cold Storage & Distribution</h3>
                             <p>Thermal-shock resistant systems for freezers and coolers.</p>
@@ -923,7 +958,7 @@
                 </div>
                 <div class="card-grid">
                     <a href="products/sanicrete-stx.html" class="card">
-                        <div class="card-image"><img loading="lazy" src="images/card-stx.jpg" alt="SaniCrete STX urethane concrete flooring sample"></div>
+                        <div class="card-image"><img loading="lazy" src="images/card-stx.jpg" alt="SaniCrete STX urethane concrete flooring sample" width="600" height="400"></div>
                         <div class="card-content">
                             <h3>SaniCrete STX</h3>
                             <p>Flagship heavy-duty urethane concrete with patented stainless steel wire reinforcement.</p>
@@ -931,7 +966,7 @@
                         </div>
                     </a>
                     <a href="products/sanicrete-sl.html" class="card">
-                        <div class="card-image"><img loading="lazy" src="images/card-sl.jpg" alt="SaniCrete SL self-leveling urethane concrete installation"></div>
+                        <div class="card-image"><img loading="lazy" src="images/card-sl.jpg" alt="SaniCrete SL self-leveling urethane concrete installation" width="600" height="400"></div>
                         <div class="card-content">
                             <h3>SaniCrete SL</h3>
                             <p>Self-leveling polyurethane cement with non-slip matte finish.</p>
@@ -939,7 +974,7 @@
                         </div>
                     </a>
                     <a href="sanipatch.html" class="card">
-                        <div class="card-image"><img loading="lazy" src="images/card-sanipatch.jpg" alt="SaniPatch DIY floor repair kit"></div>
+                        <div class="card-image"><img loading="lazy" src="images/card-sanipatch.jpg" alt="SaniPatch DIY floor repair kit" width="600" height="400"></div>
                         <div class="card-content">
                             <h3>SaniPatch</h3>
                             <p>DIY repair kit for quick fixes between shutdowns. Order online now!</p>
@@ -980,7 +1015,7 @@
     <footer class="footer">
         <div class="footer-grid">
             <div class="footer-brand">
-                <img loading="lazy" src="images/logo-white.png" alt="SaniCrete" style="height:40px; width:auto;">
+                <img loading="lazy" src="images/logo-white.png" alt="SaniCrete" style="height:40px; width:auto;" width="1597" height="297">
                 <p>Family-owned since 1990. Manufacturing and installing resinous flooring systems exclusively for food and beverage processing facilities nationwide.</p>
                 <p><strong>Phone:</strong> <a href="tel:7345509445" onclick="scTrack('phone_call_click','tel',150)">734-550-9445</a></p>
             </div>
@@ -1052,7 +1087,6 @@ window.SC_ADS_LABELS = {
   form_submit_lead: ''                         // <-- paste "Form Submit" label
 };
 </script>
-<link rel="stylesheet" href="css/signup-popup.css">
 <script src="js/newsletter.js" defer></script>
 <link rel="stylesheet" href="css/signup-popup.css">
 <script src="js/signup-popup.js" data-sc-exit-only="1" defer></script>
