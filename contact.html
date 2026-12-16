@@ -316,6 +316,17 @@
         else this.setCustomValidity('');
         this.reportValidity();
     });
+    // Homepage "Find Your System" map links here as contact.html?area=<area name>; note the area in the message.
+    (function () {
+        var m = /[?&]area=([^&#]+)/.exec(location.search), msg = document.getElementById('message');
+        if (!m || !msg || msg.value) return;
+        var area = '';
+        try { area = decodeURIComponent(m[1].replace(/\+/g, ' ')); } catch (e) { return; }
+        var known = ['Loading Dock / Receiving', 'Cold Storage / Freezer', 'Kill Floor / Processing', 'Wet Production / Washdown',
+            'Packaging / Dry Processing', 'Warehouse / Distribution', 'Chemical Storage', 'QA / Sanitation',
+            'Locker Rooms / Welfare', 'Offices / Lobbies', 'Aisles / Safety Zones'];
+        if (known.indexOf(area) > -1) msg.value = 'Area: ' + area + '\n';
+    })();
     document.getElementById('contactForm').addEventListener('submit', function (e) {
         var ph = document.getElementById('floorPhoto');
         if (!ph.checkValidity()) { e.preventDefault(); ph.reportValidity(); return; }
