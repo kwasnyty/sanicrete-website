@@ -252,7 +252,7 @@
                         <div class="price">$189</div>
                         <button class="btn btn-sanipatch" onclick="document.getElementById('poForm').classList.toggle('active')">Request a Quote →</button>
                         
-                        <form id="poForm" class="po-form" action="https://formspree.io/f/maqdwaan" method="POST">
+                        <form id="poForm" class="po-form" action="/api/form/sanipatch" data-sc-form="sanipatch" method="POST">
                             <input type="hidden" name="_next" value="https://www.sanicrete.com/thanks.html?from=sanipatch">
                             <input type="hidden" name="_subject" id="poSubject" value="SaniPatch PO request">
                             <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-5000px;width:1px;height:1px;overflow:hidden;">
@@ -423,5 +423,6 @@ window.SC_ADS_LABELS = {
 <link rel="stylesheet" href="css/signup-popup.css">
 <script src="js/signup-popup.js" defer></script>
 <script src="/js/chat.js" defer></script>
+<script src="js/forms.js" defer></script>
 </body>
 </html>

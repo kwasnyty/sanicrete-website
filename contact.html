@@ -154,7 +154,7 @@
                 </div>
                 <div class="contact-form">
                     <h3 style="color: var(--primary); margin-bottom: 25px;">Request a Quote</h3>
-                    <form id="contactForm" action="https://formspree.io/f/xkovwkkk" method="POST" enctype="multipart/form-data">
+                    <form id="contactForm" action="/api/form/quote" data-sc-form="quote" method="POST" enctype="multipart/form-data">
                         <input type="hidden" name="_next" value="https://www.sanicrete.com/thanks.html?from=quote">
                         <input type="hidden" name="_subject" id="quoteSubject" value="Website quote request">
                         <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-5000px;width:1px;height:1px;overflow:hidden;">
@@ -345,5 +345,6 @@ window.SC_ADS_LABELS = {
 };
 </script>
 <script src="/js/chat.js" defer></script>
+<script src="js/forms.js" defer></script>
 </body>
 </html>
