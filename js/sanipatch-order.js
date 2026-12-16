@@ -48,7 +48,7 @@
     (function wait() {   // give Turnstile up to ~6 s to finish its invisible check
       if (!token() && !window.SC_TURNSTILE_OFF && box.querySelector('.cf-turnstile') && Date.now() - start < 6000) return setTimeout(wait, 250);
       fetch(API + '/sanipatch/checkout', { method: 'POST', headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ kits: quote.kits, color: color(), zip: quote.zip, ts: token() }) })
+        body: JSON.stringify({ kits: quote.kits, color: color(), zip: quote.zip, ts: token(), vid: (function () { try { return localStorage.getItem('sc_vid') || ''; } catch (e) { return ''; } })() }) })
         .then(function (r) { return r.json(); })
         .then(function (r) {
           if (r.ok && r.url) {
