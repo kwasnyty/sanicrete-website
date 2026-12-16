@@ -26,6 +26,7 @@
   var cache = parse(SS.get('sc_chat_msgs')) || [];      // messages shown this session
   var status = SS.get('sc_chat_status') || 'bot';
   var busy = false, pollTimer = null, restored = false;
+  var SITEKEY = window.SC_TURNSTILE_SITEKEY || '0x4AAAAAAGx1zZ8Wivj7LKSj', tsToken = '', tsWidget = null;
 
   // ---------- styles ----------
   var css = '' +
@@ -138,7 +139,7 @@
   // ---------- open / close ----------
   function open() {
     hideTease(); panel.classList.add('open'); btn.innerHTML = ICON_X + '<span class="dot"></span>'; btn.classList.remove('unread'); btn.setAttribute('aria-label', 'Close chat');
-    SS.set('sc_chat_open', '1'); setHeader(); render(); restore(); startPoll();
+    SS.set('sc_chat_open', '1'); setHeader(); render(); restore(); startPoll(); prepTurnstile();
     setTimeout(function () { if (window.innerWidth > 520) input.focus(); }, 60);
   }
   function close() {
@@ -199,11 +200,15 @@
 
     var body = { text: text, vid: vid, page: location.pathname, ref: SS.get('sc_ref') || '' };
     if (conv) { body.id = conv.id; body.token = conv.token; }
-    fetch(API + '/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+    new Promise(function (res) { waitToken(res); }).then(function () {
+      if (!conv && tsToken) { body.ts = tsToken; tsToken = ''; }
+      return fetch(API + '/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    })
       .then(function (r) { return r.json().catch(function () { return {}; }); })
       .then(function (r) {
         typing.remove();
-        if (r.id && r.token) { conv = { id: r.id, token: r.token }; LS.set('sc_chat', JSON.stringify(conv)); }
+        if (r.id && r.token) { conv = { id: r.id, token: r.token }; LS.set('sc_chat', JSON.stringify(conv)); var tb = document.getElementById('scc-ts'); if (tb) tb.remove(); }
+        else if (r.error === 'verify' && window.turnstile && tsWidget) { try { window.turnstile.reset(tsWidget); } catch (e) {} }
         if (r.status) status = r.status;
         var msgs = r.messages && r.messages.length ? r.messages
           : r.status === 'live' ? []
@@ -218,6 +223,29 @@
         addBubble(m); scroll();
       })
       .then(function () { busy = false; send.disabled = false; });
+  }
+
+  // ---------- Cloudflare Turnstile for the first message (invisible unless the visitor looks suspicious) ----------
+  function prepTurnstile() {
+    if (conv || window.SC_TURNSTILE_OFF || tsWidget !== null) return;
+    tsWidget = false;
+    var box = el('div', { id: 'scc-ts' }); box.style.cssText = 'padding:0 14px 6px;background:#f5f7fa';
+    panel.insertBefore(box, form);
+    function go() {
+      try {
+        tsWidget = window.turnstile.render(box, { sitekey: SITEKEY, appearance: 'interaction-only', size: 'flexible',
+          callback: function (t) { tsToken = t; }, 'expired-callback': function () { tsToken = ''; }, 'error-callback': function () { tsToken = ''; } });
+      } catch (e) { tsWidget = null; }
+    }
+    if (window.turnstile) return go();
+    var s = document.getElementById('sc-ts-js');
+    if (!s) { s = document.createElement('script'); s.id = 'sc-ts-js'; s.async = true; s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; document.head.appendChild(s); }
+    s.addEventListener('load', go);
+  }
+  function waitToken(cb) {
+    if (conv || window.SC_TURNSTILE_OFF || tsToken) return cb();
+    var start = Date.now();
+    (function poll() { if (tsToken || Date.now() - start > 8000) return cb(); setTimeout(poll, 250); })();
   }
 
   // ---------- "want a follow-up?" card (shown once per chat, after the 2nd question) ----------
