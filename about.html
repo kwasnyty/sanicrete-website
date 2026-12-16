@@ -192,6 +192,7 @@
         #where-we-work .st{fill:#e0e4ea;stroke:#fff;stroke-width:.9;cursor:pointer}
         #where-we-work .st.w{fill:#b4c2d3}
         #where-we-work .st:hover{fill:#a3b3c8}
+        #where-we-work .st.sel{fill:#8fa3bd}
         #where-we-work .b{fill:#2563EB;fill-opacity:.85;stroke:#fff;stroke-width:1;cursor:pointer}
         #where-we-work .b.o{fill:#1e3a5f;fill-opacity:.6}
         #where-we-work .b.sel{stroke:#1e3a5f;stroke-width:2.5}
@@ -207,12 +208,12 @@
             <div class="container">
                 <div class="section-title">
                     <h2>Where We've Worked</h2>
-                    <p id="wmap-sub">Floors in 42 states, plus Puerto Rico, Guatemala and Jamaica. Tap a dot or a state.</p>
+                    <p id="wmap-sub">Floors in 42 states, plus Puerto Rico, Guatemala and Jamaica.</p>
                 </div>
                 <div class="wmap-card">
                     <div class="wmap-load" id="wmap-load">Loading map…</div>
                     <svg id="wmap-svg" viewBox="0 0 975 610" role="img" aria-label="US map of regions where SaniCrete has installed floors"></svg>
-                    <div class="wmap-tip" id="wmap-tip"><b>Meat, poultry, dairy, beverage and bakery plants</b><span>Dots are grouped by region, not exact locations.</span></div>
+                    <div class="wmap-tip" id="wmap-tip"><b>Tap or click a dot or a state</b><span>Dots are grouped by region, not exact locations.</span></div>
                 </div>
                 <div class="wmap-key"><span><i style="background:#2563EB"></i>Recent installs</span><span><i style="background:#1e3a5f;opacity:.6"></i>Earlier work</span><span>Bigger dot = more sites</span><span>Shaded state = work on record</span></div>
             </div>
@@ -235,19 +236,22 @@
          $('wmap-load').remove();
          const worked=Object.keys(D.states).filter(s=>s!=='PR');
          const I=D.intl||[];
-         $('wmap-sub').textContent=`Floors in ${worked.length} states`+(I.length?', plus '+(I.length>1?I.slice(0,-1).join(', ')+' and '+I.at(-1):I[0]):'')+'. Tap a dot or a state.';
+         $('wmap-sub').textContent=`Floors in ${worked.length} states`+(I.length?', plus '+(I.length>1?I.slice(0,-1).join(', ')+' and '+I.at(-1):I[0]):'')+'.';
          const figs=$('wmap-figs');
          if(figs){const f=[[Math.floor(D.total/50)*50+'+','Plants and Sites'],[worked.length,'States'],['Millions','Square Feet Installed'],['1990','Family Owned Since']];
           figs.innerHTML=f.map(([n,t])=>`<div class="stat"><div class="stat-number">${esc(n)}</div><div class="stat-label">${esc(t)}</div></div>`).join('')}
          gs.selectAll('path').data(topojson.feature(us,us.objects.states).features).join('path')
           .attr('class',x=>'st'+(D.states[AB[+x.id]]?' w':'')).attr('d',d3.geoPath())
-          .on('click',(e,x)=>{const a=AB[+x.id],n=D.states[a]||0;gb.selectAll('circle').classed('sel',false);tip(NM[a]||x.properties.name,n?pl(n,'site')+' on record':'No work on record yet')});
+          .on('click',function(e,x){const a=AB[+x.id],n=D.states[a]||0;gb.selectAll('circle').classed('sel',false);gs.selectAll('path').classed('sel',false);d3.select(this).classed('sel',true);tip(NM[a]||x.properties.name,n?pl(n,'site')+' on record':'No work on record yet')});
          const r=d3.scaleSqrt().domain([1,d3.max(D.bins,b=>b[2])]).range([3.5,26]);
+         const bump=()=>Math.min(2.2,Math.max(1,Math.sqrt(700/(svg.node().clientWidth||700))));
          const B=D.bins.map(b=>({xy:proj([b[1],b[0]]),n:b[2],rc:b[3],f:b[4],ic:b[5],rs:b[6]})).filter(b=>b.xy).sort((a,b)=>b.n-a.n);
-         gb.selectAll('circle').data(B).join('circle').attr('class',b=>'b'+(b.rc?'':' o')).attr('cx',b=>b.xy[0]).attr('cy',b=>b.xy[1]).attr('r',b=>r(b.n))
-          .on('click',function(e,b){e.stopPropagation();gb.selectAll('circle').classed('sel',false);d3.select(this).classed('sel',true);
-           const parts=[b.f&&pl(b.f,'food and beverage site'),b.ic&&pl(b.ic,'industrial or commercial site'),b.rs&&pl(b.rs,'residential job')].filter(Boolean);
-           tip(`${pl(b.n,'site')} in this area`,(b.rc?`${b.rc} with recent installs. `:'')+parts.join(', ')+'.')});
+         gb.selectAll('circle').data(B).join('circle').attr('class',b=>'b'+(b.rc?'':' o')).attr('cx',b=>b.xy[0]).attr('cy',b=>b.xy[1]).attr('r',b=>r(b.n)*bump())
+          .on('click',function(e,b){e.stopPropagation();gb.selectAll('circle').classed('sel',false);gs.selectAll('path').classed('sel',false);d3.select(this).classed('sel',true);
+           const K=[[b.f,'food and beverage'],[b.ic,'industrial or commercial'],[b.rs,'residential']].filter(k=>k[0]);
+           const kind=K.length===1?(b.n===1?K[0][1][0].toUpperCase()+K[0][1].slice(1)+'.':'All '+K[0][1]+'.'):K.map(k=>`${k[0]} ${k[1]}`).join(', ')+'.';
+           tip(`${pl(b.n,'site')} in this area`,(b.rc?(b.n===1?'Recent install. ':`${b.rc} with recent installs. `):'')+kind)});
+         const ro=new ResizeObserver(()=>gb.selectAll('circle').attr('r',b=>r(b.n)*bump()));ro.observe(svg.node());
         }).catch(()=>{$('wmap-load').textContent='Map data failed to load. Try reloading.'});
         }
         
