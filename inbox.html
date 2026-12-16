@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>SaniCrete inbox</title>
+<link rel="icon" href="/favicon.svg">
+<style>
+  :root{--navy:#1e3a5f;--navy2:#2d4a6f;--blue:#2563EB;--bg:#f5f7fa;--line:#e0e4ea;--muted:#6b7280;--text:#2d3748;--amber:#fde68a;--amberT:#7c5a00;--green:#48bb78;--red:#e53e3e}
+  *{box-sizing:border-box} html,body{height:100%}
+  body{margin:0;font:15px/1.45 "Open Sans",system-ui,-apple-system,Segoe UI,sans-serif;color:var(--text);background:var(--bg)}
+  button{font:inherit;cursor:pointer} a{color:var(--blue)}
+  header{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;display:flex;align-items:center;gap:14px;padding:10px 16px;position:sticky;top:0;z-index:5}
+  header .brand{font:700 17px Montserrat,system-ui,sans-serif;white-space:nowrap}
+  header nav{display:flex;gap:4px;margin-left:8px}
+  header nav button{background:transparent;border:0;color:#cbd5e1;padding:6px 10px;border-radius:8px;font-weight:600}
+  header nav button.on{background:rgba(255,255,255,.15);color:#fff}
+  header .me{margin-left:auto;font-size:13px;opacity:.9;display:flex;gap:10px;align-items:center}
+  header .me button{background:rgba(255,255,255,.12);border:0;color:#fff;padding:4px 10px;border-radius:6px;font-size:12.5px}
+  .badge{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:9px;vertical-align:1px}
+  .b-hand{background:var(--amber);color:var(--amberT)} .b-live{background:#dcfce7;color:#166534} .b-bot{background:#e5e7eb;color:#374151} .b-urgent{background:#fee2e2;color:#991b1b}
+  /* login */
+  .login{max-width:380px;margin:12vh auto;background:#fff;border:1px solid var(--line);border-radius:14px;padding:26px}
+  .login h1{font:700 20px Montserrat,system-ui;color:var(--navy);margin:0 0 6px}
+  .login input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:9px;font:inherit;margin:12px 0}
+  .login button{width:100%;padding:11px;border:0;border-radius:9px;background:var(--navy);color:#fff;font-weight:700}
+  .note{font-size:13.5px;color:var(--muted)}
+  /* chats */
+  .chats{display:grid;grid-template-columns:340px 1fr;height:calc(100vh - 52px)}
+  .list{border-right:1px solid var(--line);overflow-y:auto;background:#fff}
+  .list .filters{display:flex;gap:6px;padding:10px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;z-index:2}
+  .list .filters button{border:1px solid var(--line);background:#fff;border-radius:16px;padding:3px 10px;font-size:12.5px}
+  .list .filters button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .item{padding:11px 14px;border-bottom:1px solid #eef0f3;cursor:pointer;position:relative}
+  .item:hover{background:#f8fafc} .item.sel{background:#eef4ff}
+  .item .who{font-weight:700;color:var(--navy);padding-right:60px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .item .when{position:absolute;top:12px;right:14px;font-size:12px;color:var(--muted)}
+  .item .last{font-size:13.5px;color:#4b5563;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .item .meta{font-size:12px;color:var(--muted);margin-top:3px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .item.unread .who::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);margin-right:6px;vertical-align:1px}
+  .detail{display:flex;flex-direction:column;min-width:0;height:100%}
+  .detail .empty{margin:auto;color:var(--muted)}
+  .dhead{background:#fff;border-bottom:1px solid var(--line);padding:12px 16px;display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
+  .dhead .back{display:none;border:0;background:none;font-size:20px;padding:0 6px 0 0;color:var(--navy)}
+  .dhead h2{margin:0;font:700 17px Montserrat,system-ui;color:var(--navy)}
+  .dhead .sub{font-size:13px;color:var(--muted)}
+  .dhead .actions{margin-left:auto;display:flex;gap:8px}
+  .dhead .actions button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 10px;font-size:13px}
+  .dbody{flex:1;display:grid;grid-template-columns:1fr 280px;min-height:0}
+  .msgs{overflow-y:auto;padding:16px}
+  .m{max-width:78%;margin:0 0 10px;padding:9px 13px;border-radius:14px;white-space:pre-wrap;word-wrap:break-word;font-size:14.5px}
+  .m small{display:block;font-size:11px;opacity:.75;margin-bottom:2px;font-weight:600}
+  .m.visitor{background:#fff;border:1px solid var(--line);border-bottom-left-radius:4px}
+  .m.ai{background:#eef2f7;margin-left:auto;border-bottom-right-radius:4px}
+  .m.team{background:var(--blue);color:#fff;margin-left:auto;border-bottom-right-radius:4px}
+  .side{border-left:1px solid var(--line);background:#fff;overflow-y:auto;padding:14px;font-size:13.5px}
+  .side h3{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:14px 0 6px}
+  .side h3:first-child{margin-top:0}
+  .side .row{margin:3px 0;word-break:break-word}
+  .side .pg{font-size:12.5px;color:#4b5563;margin:2px 0}
+  .compose{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line);background:#fff}
+  .compose textarea{flex:1;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font:inherit;resize:none;min-height:42px;max-height:140px}
+  .compose button{border:0;background:var(--blue);color:#fff;border-radius:10px;padding:0 16px;font-weight:700}
+  .hint{font-size:12px;color:var(--muted);padding:0 12px 10px;background:#fff}
+  /* forms + stats */
+  .page{max-width:980px;margin:0 auto;padding:18px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px}
+  .card .t{font-weight:700;color:var(--navy)} .card .s{font-size:12.5px;color:var(--muted)}
+  .card table{border-collapse:collapse;margin-top:8px;font-size:13.5px} .card td{padding:2px 12px 2px 0;vertical-align:top} .card td:first-child{color:var(--muted);white-space:nowrap}
+  .kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:14px}
+  .kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+  .kpi b{display:block;font-size:24px;color:var(--navy)} .kpi span{font-size:12px;color:var(--muted)}
+  .bars{display:flex;align-items:flex-end;gap:4px;height:120px;margin:8px 0 4px}
+  .bars div{flex:1;background:#c7d7fb;border-radius:4px 4px 0 0;position:relative;min-height:2px}
+  .bars div b{position:absolute;top:-17px;left:0;right:0;text-align:center;font-size:11px;color:var(--muted);font-weight:600}
+  .xl{display:flex;gap:4px;font-size:10.5px;color:var(--muted)} .xl span{flex:1;text-align:center}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:8px 14px;border-radius:8px;font-size:13.5px;display:none;z-index:20}
+  @media (max-width:860px){
+    header nav button{padding:6px 7px} header .me span{display:none}
+    .chats{grid-template-columns:1fr} .chats.open .list{display:none} .chats:not(.open) .detail{display:none}
+    .dhead .back{display:block} .dbody{grid-template-columns:1fr} .side{display:none} .side.show{display:block;border-left:0;border-top:1px solid var(--line)}
+    .kpis{grid-template-columns:repeat(3,1fr)} .two{grid-template-columns:1fr} .m{max-width:90%}
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast" id="toast"></div>
+<script>
+(function () {
+  var API = '/api/admin';
+  var app = document.getElementById('app');
+  var token = localStorage.getItem('sc_admin') || '';
+  var me = null, tab = 'chats', chats = [], filter = 'all', current = null, timers = [];
+
+  // ---------- helpers ----------
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function linkify(s) { return esc(s).replace(/(https?:\/\/[^\s<]+[^\s<.,!?)])/g, '<a href="$1" target="_blank" rel="noopener">$1</a>'); }
+  function when(iso) {
+    if (!iso) return ''; var d = new Date(iso), n = new Date(), mins = (n - d) / 60000;
+    if (mins < 1) return 'now'; if (mins < 60) return Math.floor(mins) + 'm';
+    if (d.toDateString() === n.toDateString()) return d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    if (mins < 6 * 1440) return d.toLocaleDateString([], { weekday: 'short' }) + ' ' + d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    return d.toLocaleDateString([], { month: 'short', day: 'numeric' });
+  }
+  function full(iso) { return iso ? new Date(iso).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : ''; }
+  function who(c) { var k = c.contact || {}; return k.name ? k.name + (k.company ? ' · ' + k.company : '') : (k.email || k.phone || 'Visitor ' + c.id.slice(0, 4)); }
+  function badge(c) {
+    if (c.handoff && c.handoff.urgency === 'urgent') return '<span class="badge b-urgent">URGENT</span>';
+    if (c.status === 'live') return '<span class="badge b-live">YOU’RE CHATTING</span>';
+    if (c.handoff) return '<span class="badge b-hand">' + esc(c.handoff.reason.replace(/_/g, ' ')).toUpperCase() + '</span>';
+    return '<span class="badge b-bot">BOT</span>';
+  }
+  function toast(t) { var e = document.getElementById('toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(e._t); e._t = setTimeout(function () { e.style.display = 'none'; }, 2600); }
+  function api(method, path, body) {
+    return fetch(API + path, { method: method, headers: Object.assign({ 'content-type': 'application/json' }, token ? { authorization: 'Bearer ' + token } : {}), body: body ? JSON.stringify(body) : undefined })
+      .then(function (r) { if (r.status === 401 && path !== '/session') { signOut(); throw new Error('signed out'); } return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status)); return j; }); });
+  }
+  function clearTimers() { timers.forEach(clearInterval); timers = []; }
+  function signOut() { localStorage.removeItem('sc_admin'); token = ''; me = null; clearTimers(); renderLogin(); }
+
+  // ---------- sign-in ----------
+  function renderLogin(msg) {
+    app.innerHTML = '<div class="login"><h1>SaniCrete inbox</h1><div class="note">Website chats, hand-offs and form submissions. Enter your @sanicrete.com email and we’ll send a sign-in link.</div>' +
+      '<form id="lf"><input type="email" id="em" placeholder="you@sanicrete.com" autocomplete="email" required><button>Email me a sign-in link</button></form>' +
+      '<div class="note" id="lm">' + esc(msg || '') + '</div></div>';
+    document.getElementById('lf').onsubmit = function (e) {
+      e.preventDefault(); var b = e.target.querySelector('button'); b.disabled = true;
+      api('POST', '/login', { email: document.getElementById('em').value }).then(function (r) {
+        document.getElementById('lm').textContent = r.message + ' Check your inbox (and the quarantine digest if it doesn’t show).';
+        if (r.devLink) document.getElementById('lm').innerHTML += '<br><a href="' + esc(r.devLink) + '">dev sign-in link</a>';
+      }).catch(function (err) { document.getElementById('lm').textContent = err.message; }).then(function () { b.disabled = false; });
+    };
+  }
+  function exchange(k) {
+    history.replaceState(null, '', location.pathname + location.hash);
+    return api('POST', '/session', { k: k }).then(function (r) { token = r.token; localStorage.setItem('sc_admin', token); me = r; start(); })
+      .catch(function (err) { renderLogin(err.message); });
+  }
+
+  // ---------- shell ----------
+  function shell() {
+    app.innerHTML = '<header><div class="brand">SaniCrete inbox</div><nav>' +
+      ['chats', 'forms', 'stats'].map(function (t) { return '<button data-tab="' + t + '" class="' + (t === tab ? 'on' : '') + '">' + t[0].toUpperCase() + t.slice(1) + '</button>'; }).join('') +
+      '</nav><div class="me"><span>' + esc(me ? me.name : '') + '</span><button id="so">Sign out</button></div></header><main id="main"></main>';
+    app.querySelectorAll('nav button').forEach(function (b) { b.onclick = function () { tab = b.dataset.tab; if (tab !== 'chats') history.replaceState(null, '', location.pathname); shell(); show(); }; });
+    document.getElementById('so').onclick = signOut;
+  }
+  function show() { clearTimers(); if (tab === 'chats') chatsView(); else if (tab === 'forms') formsView(); else statsView(); }
+  function start() {
+    var m = /#chat=([\w-]+)/.exec(location.hash); if (m) tab = 'chats';
+    (me ? Promise.resolve(me) : api('GET', '/me')).then(function (r) { me = r; shell(); show(); if (m) openChat(m[1]); }).catch(function () {});
+  }
+
+  // ---------- chats ----------
+  function chatsView() {
+    document.getElementById('main').innerHTML = '<div class="chats" id="cw"><div class="list"><div class="filters">' +
+      [['all', 'All'], ['hand', 'Handed off'], ['contact', 'Left contact'], ['unread', 'Unread']].map(function (f) { return '<button data-f="' + f[0] + '" class="' + (filter === f[0] ? 'on' : '') + '">' + f[1] + '</button>'; }).join('') +
+      '</div><div id="items"><div class="item"><div class="last">Loading…</div></div></div></div><div class="detail" id="det"><div class="empty">Pick a conversation</div></div></div>';
+    document.querySelectorAll('.filters button').forEach(function (b) { b.onclick = function () { filter = b.dataset.f; document.querySelectorAll('.filters button').forEach(function (x) { x.classList.toggle('on', x === b); }); renderList(); }; });
+    loadList(); timers.push(setInterval(loadList, 15000));
+    if (current) openChat(current);
+  }
+  function loadList() { return api('GET', '/chats').then(function (r) { chats = r.chats; renderList(); }).catch(function () {}); }
+  function renderList() {
+    var el = document.getElementById('items'); if (!el) return;
+    var list = chats.filter(function (c) {
+      return filter === 'all' || (filter === 'hand' && c.handoff) || (filter === 'contact' && (c.contact.email || c.contact.phone)) || (filter === 'unread' && c.unread);
+    });
+    el.innerHTML = list.length ? list.map(function (c) {
+      return '<div class="item' + (c.id === current ? ' sel' : '') + (c.unread ? ' unread' : '') + '" data-id="' + c.id + '"><div class="who">' + esc(who(c)) + '</div><div class="when">' + when(c.updatedAt) + '</div>' +
+        '<div class="last">' + esc(c.lastText || '…') + '</div><div class="meta">' + badge(c) + '<span>' + c.visitorMsgs + ' msg</span><span>' + esc((c.page || '').slice(0, 40)) + '</span></div></div>';
+    }).join('') : '<div class="item"><div class="last">No conversations here yet.</div></div>';
+    el.querySelectorAll('.item[data-id]').forEach(function (i) { i.onclick = function () { openChat(i.dataset.id); }; });
+  }
+  var detailTimer = null;
+  function openChat(id) {
+    current = id; history.replaceState(null, '', '#chat=' + id);
+    var cw = document.getElementById('cw'); if (cw) cw.classList.add('open');
+    renderList();
+    loadChat(true);
+    if (detailTimer) clearInterval(detailTimer);
+    detailTimer = setInterval(function () { loadChat(false); }, 5000); timers.push(detailTimer);
+    api('POST', '/chat/' + id + '/read', {}).then(function () { var c = chats.find(function (x) { return x.id === id; }); if (c) { c.unread = false; renderList(); } }).catch(function () {});
+  }
+  var lastCount = -1;
+  function loadChat(first) {
+    var id = current;
+    return api('GET', '/chat/' + id).then(function (r) {
+      if (id !== current) return;
+      if (!first && r.messages.length === lastCount) return;
+      lastCount = r.messages.length; renderChat(r, first);
+    }).catch(function (e) { if (first) document.getElementById('det').innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; });
+  }
+  function renderChat(r, first) {
+    var c = r.chat, k = c.contact || {}, det = document.getElementById('det'); if (!det) return;
+    var draft = (document.getElementById('rt') || {}).value || '';
+    det.innerHTML =
+      '<div class="dhead"><button class="back" id="bk">‹</button><div><h2>' + esc(who(c)) + ' ' + badge(c) + '</h2>' +
+      '<div class="sub">Started ' + esc(full(c.createdAt)) + ' on ' + esc(c.page || '?') + (c.referrer ? ' · came from ' + esc(c.referrer) : '') + '</div></div>' +
+      '<div class="actions"><button id="info">Details</button>' + (c.status === 'live' ? '<button id="bot">Hand back to bot</button>' : '<button id="pause">Pause bot</button>') + '</div></div>' +
+      '<div class="dbody"><div style="display:flex;flex-direction:column;min-height:0"><div class="msgs" id="ms">' +
+      r.messages.map(function (m) {
+        var label = m.role === 'visitor' ? (k.name || 'Visitor') : m.role === 'team' ? (m.author || 'Team') : 'Bot';
+        return '<div class="m ' + m.role + '"><small>' + esc(label) + ' · ' + esc(when(m.at)) + '</small>' + linkify(m.text) + '</div>';
+      }).join('') + '</div>' +
+      '<form class="compose" id="cf"><textarea id="rt" rows="1" placeholder="Reply in their chat… (Enter to send, Shift+Enter for a new line)"></textarea><button>Send</button></form>' +
+      '<div class="hint">' + (c.status === 'live' ? 'The bot is paused while you’re chatting. It shows up as “' + esc(me.name) + ' · SaniCrete” in their chat bubble.' : 'Sending a reply pauses the bot for this chat. The visitor sees it if they’re still on the site; for anything important, also email or call.') + '</div></div>' +
+      '<div class="side" id="sd">' +
+      '<h3>Contact</h3>' + (k.name || k.email || k.phone ? (
+        (k.name ? '<div class="row"><b>' + esc(k.name) + '</b></div>' : '') + (k.company ? '<div class="row">' + esc(k.company) + '</div>' : '') +
+        (k.email ? '<div class="row"><a href="mailto:' + esc(k.email) + '">' + esc(k.email) + '</a></div>' : '') +
+        (k.phone ? '<div class="row"><a href="tel:' + esc(k.phone.replace(/[^\d+]/g, '')) + '">' + esc(k.phone) + '</a></div>' : '') +
+        (k.location ? '<div class="row">' + esc(k.location) + '</div>' : '')) : '<div class="row note">No contact info given</div>') +
+      (c.handoff ? '<h3>Hand-off</h3><div class="row">' + esc(c.handoff.summary) + '</div><div class="row note">' + esc(full(c.handoff.at)) + '</div>' : '') +
+      (c.alerts ? '<h3>Alerts sent</h3>' + Object.keys(c.alerts).map(function (a) { return '<div class="row note">' + esc(a) + ': ' + esc(String(c.alerts[a]).slice(0, 60)) + '</div>'; }).join('') : '') +
+      '<h3>Pages viewed</h3>' + (r.pages.length ? r.pages.map(function (p) { return '<div class="pg">' + esc(when(p.at)) + ' · ' + esc(p.path) + '</div>'; }).join('') : '<div class="row note">none recorded</div>') +
+      (r.ua ? '<h3>Device</h3><div class="row note">' + esc(r.ua.slice(0, 140)) + '</div>' : '') +
+      '</div></div>';
+    var ms = document.getElementById('ms'); ms.scrollTop = ms.scrollHeight;
+    var rt = document.getElementById('rt'); rt.value = draft; if (first && window.innerWidth > 860) rt.focus();
+    rt.oninput = function () { rt.style.height = 'auto'; rt.style.height = Math.min(rt.scrollHeight, 140) + 'px'; };
+    rt.onkeydown = function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } };
+    document.getElementById('cf').onsubmit = function (e) { e.preventDefault(); send(); };
+    document.getElementById('bk').onclick = function () { current = null; history.replaceState(null, '', location.pathname); document.getElementById('cw').classList.remove('open'); clearInterval(detailTimer); renderList(); };
+    document.getElementById('info').onclick = function () { document.getElementById('sd').classList.toggle('show'); };
+    var bot = document.getElementById('bot'), pause = document.getElementById('pause');
+    if (bot) bot.onclick = function () { api('POST', '/chat/' + c.id + '/bot', { on: true }).then(function () { toast('Bot is answering this chat again'); lastCount = -1; loadChat(false); loadList(); }); };
+    if (pause) pause.onclick = function () { api('POST', '/chat/' + c.id + '/bot', { on: false }).then(function () { toast('Bot paused for this chat'); lastCount = -1; loadChat(false); loadList(); }); };
+  }
+  function send() {
+    var rt = document.getElementById('rt'), text = rt.value.trim(); if (!text) return;
+    rt.value = ''; rt.disabled = true;
+    api('POST', '/chat/' + current + '/reply', { text: text }).then(function () { lastCount = -1; return loadChat(false); }).then(loadList)
+      .catch(function (e) { rt.value = text; toast('Not sent: ' + e.message); }).then(function () { rt.disabled = false; rt.focus(); });
+  }
+
+  // ---------- forms ----------
+  function formsView() {
+    var main = document.getElementById('main'); main.innerHTML = '<div class="page"><div class="note">Loading…</div></div>';
+    api('GET', '/forms').then(function (r) {
+      main.innerHTML = '<div class="page">' + (r.forms.length ? r.forms.map(function (f) {
+        return '<div class="card"><div class="t">' + esc(f.subject) + (f.spam ? ' <span class="badge b-urgent">SPAM: ' + esc(f.spam) + '</span>' : '') + '</div>' +
+          '<div class="s">' + esc(full(f.createdAt)) + ' · ' + esc(f.form) + (f.replyTo ? ' · <a href="mailto:' + esc(f.replyTo) + '">' + esc(f.replyTo) + '</a>' : '') + (f.uploads ? ' · ' + f.uploads + ' photo(s), see the email' : '') + '</div>' +
+          '<details><summary class="s" style="cursor:pointer;margin-top:6px">Show answers</summary><table>' + (f.answers || []).filter(function (a) { return a[1]; }).map(function (a) { return '<tr><td>' + esc(a[0]) + '</td><td>' + linkify(a[1]) + '</td></tr>'; }).join('') +
+          (f.referrer ? '<tr><td>Came from</td><td>' + esc(f.referrer) + '</td></tr>' : '') + '</table></details></div>';
+      }).join('') : '<div class="card"><div class="t">No form submissions yet</div><div class="s">Quote, SaniPatch and careers forms show up here once they’re switched from Formspree to our own backend.</div></div>') + '</div>';
+    }).catch(function (e) { main.innerHTML = '<div class="page note">' + esc(e.message) + '</div>'; });
+  }
+
+  // ---------- stats ----------
+  function statsView() {
+    var main = document.getElementById('main'); main.innerHTML = '<div class="page"><div class="note">Loading…</div></div>';
+    api('GET', '/stats?days=14').then(function (r) {
+      var days = r.days.slice().reverse(), sum = function (k) { return days.reduce(function (a, d) { return a + (d[k] || 0); }, 0); };
+      var maxV = Math.max.apply(null, days.map(function (d) { return d.views; }).concat([1]));
+      var merge = function (k) { var m = {}; days.forEach(function (d) { (d[k] || []).forEach(function (p) { m[p[0]] = (m[p[0]] || 0) + p[1]; }); }); return Object.keys(m).map(function (x) { return [x, m[x]]; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 12); };
+      main.innerHTML = '<div class="page"><div class="kpis">' +
+        [['newVisitors', 'new visitors'], ['views', 'page views'], ['chats', 'chats'], ['handoffs', 'handed off'], ['forms', 'forms']].map(function (k) { return '<div class="kpi"><b>' + sum(k[0]) + '</b><span>' + k[1] + ' · 14 days</span></div>'; }).join('') + '</div>' +
+        '<div class="card"><div class="t">Page views per day</div><div class="bars">' + days.map(function (d) { return '<div style="height:' + Math.round(100 * d.views / maxV) + '%" title="' + esc(d.day) + ': ' + d.views + ' views, ' + d.chats + ' chats"><b>' + (d.views || '') + '</b></div>'; }).join('') + '</div>' +
+        '<div class="xl">' + days.map(function (d) { return '<span>' + esc(d.day.slice(5).replace('-', '/')) + '</span>'; }).join('') + '</div></div>' +
+        '<div class="two"><div class="card"><div class="t">Top pages</div><table>' + merge('topPages').map(function (p) { return '<tr><td>' + p[1] + '</td><td>' + esc(p[0]) + '</td></tr>'; }).join('') + '</table></div>' +
+        '<div class="card"><div class="t">Where visitors came from</div><table>' + merge('sources').map(function (p) { return '<tr><td>' + p[1] + '</td><td>' + esc(p[0]) + '</td></tr>'; }).join('') + '</table></div></div>' +
+        '<div class="note">Counted from the website itself, starting the day the new chat went live. Google Analytics still has the full history.</div></div>';
+    }).catch(function (e) { main.innerHTML = '<div class="page note">' + esc(e.message) + '</div>'; });
+  }
+
+  // ---------- boot ----------
+  var k = new URLSearchParams(location.search).get('k');
+  if (k) exchange(k); else if (token) start(); else renderLogin();
+})();
+</script>
+</body>
+</html>

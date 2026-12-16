@@ -31,6 +31,7 @@
   var css = '' +
     '#scc-btn{position:fixed;right:20px;bottom:20px;width:60px;height:60px;border-radius:50%;background:#1e3a5f;color:#fff;border:0;cursor:pointer;box-shadow:0 6px 24px rgba(21,41,66,.35);z-index:9990;display:flex;align-items:center;justify-content:center;transition:transform .2s,background .2s}' +
     '#scc-btn:hover{transform:scale(1.06);background:#152942}#scc-btn svg{width:28px;height:28px}' +
+    '#scc-btn .dot{position:absolute;top:2px;right:2px;width:16px;height:16px;border-radius:50%;background:#e53e3e;border:2px solid #fff;display:none}#scc-btn.unread .dot{display:block}' +
     '#scc-tease{position:fixed;right:20px;bottom:92px;max-width:260px;background:#fff;color:#2d3748;border-radius:14px;padding:12px 34px 12px 14px;font:14px/1.45 "Open Sans",system-ui,sans-serif;box-shadow:0 8px 28px rgba(0,0,0,.16);z-index:9990;cursor:pointer;animation:scc-in .3s ease}' +
     '#scc-tease b{display:block;color:#1e3a5f;font-family:Montserrat,system-ui,sans-serif;margin-bottom:2px}' +
     '#scc-tease .x{position:absolute;top:6px;right:8px;border:0;background:none;font-size:18px;color:#999;cursor:pointer;line-height:1}' +
@@ -72,7 +73,7 @@
     '<button id="scc-send" type="submit" aria-label="Send"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4l17.5-7.5a1 1 0 0 0 0-1.8L3.4 3.6a1 1 0 0 0-1.4 1.1L4 11l9 1-9 1-2 6.3a1 1 0 0 0 1.4 1.1z"/></svg></button></form>' +
     '<div id="scc-foot">AI assistant, answers from sanicrete.com and can make mistakes · <a href="/privacy.html">Privacy</a></div>';
   var btn = el('button', { id: 'scc-btn', type: 'button', 'aria-label': 'Open chat' });
-  btn.innerHTML = ICON_CHAT;
+  btn.innerHTML = ICON_CHAT + '<span class="dot"></span>';
   document.body.appendChild(panel); document.body.appendChild(btn);
   var log = panel.querySelector('#scc-log'), chips = panel.querySelector('#scc-chips'),
       form = panel.querySelector('#scc-form'), input = panel.querySelector('#scc-in'), send = panel.querySelector('#scc-send');
@@ -90,9 +91,12 @@
   function setHeader() {
     var open = officeOpen();
     panel.querySelector('.dot').className = 'dot' + (open ? '' : ' off');
-    panel.querySelector('.st').textContent = status === 'handed_off'
-      ? (open ? 'Team notified, someone will follow up soon' : 'Team notified, back next business day')
-      : (open ? 'AI assistant · team online until 5pm ET' : 'AI assistant · team back 7am ET');
+    panel.querySelector('.st').textContent = status === 'live'
+      ? 'Chatting with the SaniCrete team'
+      : status === 'handed_off'
+        ? (open ? 'Team notified, someone will follow up soon' : 'Team notified, back next business day')
+        : (open ? 'AI assistant · team online until 5pm ET' : 'AI assistant · team back 7am ET');
+    if (status === 'live') panel.querySelector('.dot').className = 'dot';
   }
 
   // ---------- rendering ----------
@@ -128,13 +132,13 @@
 
   // ---------- open / close ----------
   function open() {
-    hideTease(); panel.classList.add('open'); btn.innerHTML = ICON_X; btn.setAttribute('aria-label', 'Close chat');
+    hideTease(); panel.classList.add('open'); btn.innerHTML = ICON_X + '<span class="dot"></span>'; btn.classList.remove('unread'); btn.setAttribute('aria-label', 'Close chat');
     SS.set('sc_chat_open', '1'); setHeader(); render(); restore(); startPoll();
     setTimeout(function () { if (window.innerWidth > 520) input.focus(); }, 60);
   }
   function close() {
-    panel.classList.remove('open'); btn.innerHTML = ICON_CHAT; btn.setAttribute('aria-label', 'Open chat');
-    SS.set('sc_chat_open', ''); stopPoll();
+    panel.classList.remove('open'); btn.innerHTML = ICON_CHAT + '<span class="dot"></span>'; btn.setAttribute('aria-label', 'Open chat');
+    SS.set('sc_chat_open', ''); startPoll();
   }
   btn.onclick = function () { panel.classList.contains('open') ? close() : open(); };
   panel.querySelector('.min').onclick = close;
@@ -150,20 +154,27 @@
     });
   }
 
-  // Team replies (once someone is chatting back) arrive by polling while the panel is open.
+  // Team replies arrive by polling once the chat is with a person (handed off or live):
+  // every 8 s with the panel open, every 25 s closed (with a red dot on the bubble).
   function startPoll() {
     stopPoll();
-    if (!conv || status !== 'handed_off') return;
+    if (!conv || (status !== 'handed_off' && status !== 'live')) return;
+    var isOpen = panel.classList.contains('open');
     pollTimer = setInterval(function () {
       if (document.hidden || busy) return;
-      var last = cache.length ? cache[cache.length - 1].sk : '';
-      getJSON(API + '/chat/' + encodeURIComponent(conv.id) + '?t=' + encodeURIComponent(conv.token) + '&after=' + encodeURIComponent(last || '')).then(function (r) {
+      var last = '';
+      for (var i = cache.length - 1; i >= 0; i--) if (cache[i].sk) { last = cache[i].sk; break; }
+      getJSON(API + '/chat/' + encodeURIComponent(conv.id) + '?t=' + encodeURIComponent(conv.token) + '&after=' + encodeURIComponent(last)).then(function (r) {
         if (!r || !r.messages) return;
+        if (r.status && r.status !== status) { status = r.status; setHeader(); }
         var have = {}; cache.forEach(function (m) { if (m.sk) have[m.sk] = 1; });
         var fresh = r.messages.filter(function (m) { return !have[m.sk] && m.role !== 'visitor'; });
-        if (fresh.length) { cache = cache.concat(fresh); save(); fresh.forEach(addBubble); scroll(); }
+        if (!fresh.length) return;
+        cache = cache.concat(fresh); save();
+        if (panel.classList.contains('open')) { fresh.forEach(addBubble); scroll(); }
+        else { btn.classList.add('unread'); if (fresh.some(function (m) { return m.role === 'team'; })) open(); }
       });
-    }, 8000);
+    }, isOpen ? 8000 : 25000);
   }
   function stopPoll() { if (pollTimer) clearInterval(pollTimer); pollTimer = null; }
 
@@ -189,7 +200,9 @@
         typing.remove();
         if (r.id && r.token) { conv = { id: r.id, token: r.token }; LS.set('sc_chat', JSON.stringify(conv)); }
         if (r.status) status = r.status;
-        var msgs = r.messages && r.messages.length ? r.messages : [{ role: 'ai', text: r.error === 'empty message' ? 'Type a question and press send.' : 'Sorry, something went wrong on our end. Please call 734-550-9445 or email info@sanicrete.com.' }];
+        var msgs = r.messages && r.messages.length ? r.messages
+          : r.status === 'live' ? []
+          : [{ role: 'ai', text: r.error === 'empty message' ? 'Type a question and press send.' : 'Sorry, something went wrong on our end. Please call 734-550-9445 or email info@sanicrete.com.' }];
         msgs.forEach(function (m) { cache.push(m); addBubble(m); });
         save(); setHeader(); scroll(); startPoll();
       })
@@ -216,7 +229,8 @@
     }, 25000);
   }
 
-  if (SS.get('sc_chat_open') === '1' && window.innerWidth > 520) open();   // phones: don't cover every new page
+  if (SS.get('sc_chat_open') === '1' && window.innerWidth > 520) open();
+  else startPoll();   // phones: don't cover every new page
 
   // ---------- utils ----------
   function el(tag, attrs) { var e = document.createElement(tag); for (var k in attrs) e.setAttribute(k, attrs[k]); return e; }
