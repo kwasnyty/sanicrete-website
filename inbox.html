@@ -628,6 +628,12 @@ main{flex:1;min-height:0;position:relative}
   function dayKey(iso) { var d = new Date(iso); return d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate(); }
   function telHref(p) { return 'tel:' + String(p || '').replace(/[^\d+]/g, ''); }
   function mailHref(e, subj) { return 'mailto:' + encodeURIComponent(e).replace(/%40/g, '@') + (subj ? '?subject=' + encodeURIComponent(subj) : ''); }
+  // Computers open a new message in Outlook on the web (sanicrete.com mail is Microsoft 365) instead of Apple Mail; phones keep mailto so the phone's own mail app opens.
+  var MOBILE = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  function mailAttr(e, subj) {
+    if (MOBILE) return 'href="' + esc(mailHref(e, subj)) + '"';
+    return 'href="' + esc('https://outlook.office.com/mail/deeplink/compose?to=' + encodeURIComponent(e) + (subj ? '&subject=' + encodeURIComponent(subj) : '')) + '" target="_blank" rel="noopener"';
+  }
   function plural(n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); }
 
   var REASONS = {
@@ -1099,7 +1105,7 @@ main{flex:1;min-height:0;position:relative}
     else if (isMe(c.claimedByEmail)) claim = '<button class="btn claimbtn mine" type="button" data-act="release" title="You have this. Click to release it.">' + ic('check', 16) + 'You have this</button>';
     else claim = '<button class="btn claimbtn" type="button" data-act="takeover" title="' + esc(c.claimedBy) + ' has this">' + ic('userCheck', 16) + 'Take over</button>';
     var liveLabel = live && c.liveByEmail && !isMe(c.liveByEmail) ? esc(c.liveBy) + ' is live' : 'You’re live';
-    var primary = k.phone ? '<a class="btn primary primary-c" href="' + telHref(k.phone) + '">' + ic('phone', 16) + 'Call</a>' : k.email ? '<a class="btn primary primary-c" href="' + mailHref(k.email, 'Your SaniCrete website chat') + '">' + ic('mail', 16) + 'Email</a>' : '';
+    var primary = k.phone ? '<a class="btn primary primary-c" href="' + telHref(k.phone) + '">' + ic('phone', 16) + 'Call</a>' : k.email ? '<a class="btn primary primary-c" ' + mailAttr(k.email, 'Your SaniCrete website chat') + '>' + ic('mail', 16) + 'Email</a>' : '';
     var sub = ['From ' + sourceName(c.referrer), c.page ? 'started on ' + pageTitle(c.page) : '', fmtFull(c.createdAt)].filter(Boolean).join(' · ');
     var chips = urgentChip(c) + reasonChip(c) + claimChip(c);
     var head =
@@ -1117,7 +1123,7 @@ main{flex:1;min-height:0;position:relative}
       '<button class="iconbtn" type="button" data-act="lead-toggle" aria-label="Collapse summary"><span class="chev-i" style="display:flex">' + ic('chevUp', 20) + '</span></button></div>' +
       '<div class="lchips">' + urgentChip(c) + reasonChip(c) + statusChip(c) + claimChip(c) + (section(c) === 'needs' ? waitChip(c) : '') + '</div>' +
       (sum ? '<p class="lsum">' + esc(sum) + '</p>' : '') +
-      (k.phone || k.email ? '<div class="lcta">' + (k.phone ? '<a class="btn primary" href="' + telHref(k.phone) + '">' + ic('phone', 18) + 'Call</a>' : '') + (k.email ? '<a class="btn" href="' + mailHref(k.email, 'Your SaniCrete website chat') + '">' + ic('mail', 18) + 'Email</a>' : '') + '</div>'
+      (k.phone || k.email ? '<div class="lcta">' + (k.phone ? '<a class="btn primary" href="' + telHref(k.phone) + '">' + ic('phone', 18) + 'Call</a>' : '') + (k.email ? '<a class="btn" ' + mailAttr(k.email, 'Your SaniCrete website chat') + '>' + ic('mail', 18) + 'Email</a>' : '') + '</div>'
         : '<div class="lnone">No phone or email yet. Ask for one in the chat.</div>');
     var le = $('lead');
     if (S.sig.lead !== lead) { var col = le.classList.contains('collapsed'); le.innerHTML = lead; S.sig.lead = lead; le.classList.toggle('collapsed', col); }
@@ -1138,7 +1144,7 @@ main{flex:1;min-height:0;position:relative}
     if (k.email || k.phone) {
       h += '<div class="cc-rows">' +
         (k.phone ? '<div class="cc-row">' + ic('phone', 16) + '<a href="' + telHref(k.phone) + '">' + esc(k.phone) + '</a><button class="iconbtn" type="button" data-act="copy" data-v="' + esc(k.phone) + '" aria-label="Copy phone number">' + ic('copy', 15) + '</button></div>' : '') +
-        (k.email ? '<div class="cc-row">' + ic('mail', 16) + '<a href="' + mailHref(k.email, 'Your SaniCrete website chat') + '">' + esc(k.email) + '</a><button class="iconbtn" type="button" data-act="copy" data-v="' + esc(k.email) + '" aria-label="Copy email">' + ic('copy', 15) + '</button></div>' : '') + '</div>';
+        (k.email ? '<div class="cc-row">' + ic('mail', 16) + '<a ' + mailAttr(k.email, 'Your SaniCrete website chat') + '>' + esc(k.email) + '</a><button class="iconbtn" type="button" data-act="copy" data-v="' + esc(k.email) + '" aria-label="Copy email">' + ic('copy', 15) + '</button></div>' : '') + '</div>';
     } else h += '<div class="cc-empty">No email or phone yet. Ask in the chat so you can follow up.</div>';
     h += '</section>';
     // hand-off
@@ -1448,7 +1454,7 @@ main{flex:1;min-height:0;position:relative}
       '<div class="factions">' + (rest.length ? '<button class="linkbtn" type="button" data-act="fmore" data-label="' + esc(label) + '" aria-expanded="false">' + esc(label) + '</button>' : '<span style="margin-right:auto"></span>') +
       (f.uploads ? chip('gray', ic('camera', 12) + plural(f.uploads, 'photo') + ' · in the email') : '') +
       (phone && !f.spam ? '<a class="btn sm" href="' + telHref(phone) + '">' + ic('phone', 15) + 'Call</a>' : '') +
-      (f.replyTo && !f.spam ? '<a class="btn sm primary" href="' + mailHref(f.replyTo, 'Re: ' + (f.subject || 'your SaniCrete request')) + '">' + ic('mail', 15) + 'Reply</a>' : '') +
+      (f.replyTo && !f.spam ? '<a class="btn sm primary" ' + mailAttr(f.replyTo, 'Re: ' + (f.subject || 'your SaniCrete request')) + '>' + ic('mail', 15) + 'Reply</a>' : '') +
       '</div></div></article>';
   }
 
