@@ -1396,7 +1396,9 @@ main{flex:1;min-height:0;position:relative}
 
   // ---------- forms ----------
   var FTYPES = { quote: ['Quote request', 'clipboard'], sanipatch: ['SaniPatch order', 'box'], careers: ['Job application', 'briefcase'] };
-  function ans(f, rx) { var a = (f.answers || []).filter(function (x) { return x && x[1] && rx.test(x[0]); })[0]; return a ? String(a[1]) : ''; }
+  // Find an answer by its field label. Numbered labels ("01. First name") are matched without the number,
+  // and questions ("...during plant shutdowns?") are skipped so a yes/no answer never becomes a name or company.
+  function ans(f, rx) { var a = (f.answers || []).filter(function (x) { if (!x || !x[1]) return false; var l = String(x[0]).replace(/^\s*\d+\.\s*/, ''); return l.indexOf('?') < 0 && rx.test(l); })[0]; return a ? String(a[1]).trim() : ''; }
   function loadForms(quiet) {
     return api('GET', '/forms').then(function (r) { S.forms = r.forms || []; S.formsErr = null; updateCounts(); if (S.tab === 'forms') { renderForms(); S.formsSeen = Date.now(); localStorage.setItem('sc_forms_seen', String(S.formsSeen)); } })
       .catch(function (e) { if (e.auth) return; if (!S.forms) { S.formsErr = e.message; if (S.tab === 'forms' && !quiet) renderForms(); else if (S.tab === 'forms') renderForms(); } });
@@ -1431,7 +1433,7 @@ main{flex:1;min-height:0;position:relative}
   }
   function formCard(f) {
     var type = f.spam ? 'spam' : FTYPES[f.form] ? f.form : 'other', t = FTYPES[f.form] || ['Form', 'forms'];
-    var name = ans(f, /^(full\s*)?name$|your name|contact name|^name\b/i), company = ans(f, /company|business|organi[sz]ation|facility name|plant/i), phone = ans(f, /phone|mobile|cell/i);
+    var name = ans(f, /^(full\s*)?name$|your name|contact name|^name\b/i) || [ans(f, /^first\s*name$/i), ans(f, /^last\s*name$/i)].filter(Boolean).join(' '), company = ans(f, /company|business|organi[sz]ation|facility name|plant/i), phone = ans(f, /phone|mobile|cell/i);
     var title = company || name || f.replyTo || f.subject || 'Form submission';
     var answers = (f.answers || []).filter(function (a) { return a && a[1] != null && String(a[1]).trim(); });
     if (f.referrer) answers = answers.concat([['Came from', sourceName(f.referrer)]]);
