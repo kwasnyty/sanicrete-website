@@ -132,6 +132,20 @@
   "publisher": { "@type": "Organization", "name": "SaniCrete", "logo": { "@type": "ImageObject", "url": "https://www.sanicrete.com/images/logo.png" } }
 }
 </script>
+<style id="sp-order-css">
+#sp-order .sp-form{max-width:340px;margin:14px auto 0;text-align:left}
+#sp-order .sp-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px;border:0;padding:0}
+#sp-order .sp-row label,#sp-order legend{font-weight:600;font-size:.95rem;color:var(--primary,#1e3a5f)}
+#sp-order select,#sp-order #sp-zip{width:150px;padding:10px 12px;border:2px solid var(--medium-gray,#e0e4ea);border-radius:8px;font:inherit}
+#sp-order .sp-colors{justify-content:flex-start}#sp-order .sp-colors legend{float:left;margin-right:auto;padding:0}
+#sp-order .sp-colors label{font-weight:500;color:inherit;display:flex;gap:6px;align-items:center;margin-left:14px}
+#sp-result{background:var(--light-gray,#f5f7fa);border-radius:10px;padding:10px 12px;margin:6px 0 10px;font-size:.92rem;min-height:20px}
+#sp-result .sp-line{display:flex;justify-content:space-between;gap:10px;padding:2px 0}
+#sp-result .sp-total{font-weight:700;border-top:1px solid #dfe3ea;margin-top:4px;padding-top:6px;color:var(--primary,#1e3a5f)}
+#sp-result .sp-muted,.sp-muted{color:#5b6474;font-size:.85rem;display:block;margin-top:4px}
+#sp-checkout{width:100%;justify-content:center}#sp-checkout:disabled{opacity:.55;cursor:not-allowed}
+#sp-err{display:none;color:#b91c1c;font-size:.88rem;margin-top:8px}
+</style>
 </head>
 <body>
     <header class="header">
@@ -234,21 +248,34 @@
 </div>
 
                 <div class="order-options">
-                    <div class="order-card">
+                    <div class="order-card" id="sp-order">
                         <h3>🛒 Order Online</h3>
-                        <p>Fast checkout for 1-3 kits. Ships UPS in 24-48 hours, $75/kit.</p>
-                        <div class="price">$189</div>
-                        <!-- Square Checkout Button -->
-                        <div style="overflow: auto; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; width: 259px; background: #FFFFFF; border: 1px solid rgba(0, 0, 0, 0.1); box-shadow: -2px 10px 5px rgba(0, 0, 0, 0); border-radius: 10px; font-family: SQ Market, SQ Market, Helvetica, Arial, sans-serif; margin: 15px auto 0;">
-                            <div style="padding: 20px;">
-                                <a target="_blank" href="https://square.link/u/EgQnaCny?src=embed" style="display: inline-block; font-size: 18px; line-height: 48px; height: 48px; color: #ffffff; min-width: 212px; background-color: #006aff; text-align: center; box-shadow: 0 0 0 1px rgba(0,0,0,.1) inset; border-radius: 6px; text-decoration: none;">Buy now</a>
+                        <p>Up to 12 kits, shipped UPS Ground in 1-2 business days. Enter your ZIP for the delivered price.</p>
+                        <div class="price">$189 <span style="font-size:0.95rem;font-weight:600;color:var(--dark-gray)">per kit</span></div>
+                        <div class="sp-form">
+                            <div class="sp-row">
+                                <label for="sp-qty">Kits</label>
+                                <select id="sp-qty"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option></select>
                             </div>
+                            <fieldset class="sp-row sp-colors">
+                                <legend>Color</legend>
+                                <label><input type="radio" name="sp-color" value="gray" checked> Gray</label>
+                                <label><input type="radio" name="sp-color" value="red"> Red</label>
+                            </fieldset>
+                            <div class="sp-row">
+                                <label for="sp-zip">Ship-to ZIP</label>
+                                <input id="sp-zip" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="e.g. 48189">
+                            </div>
+                            <div id="sp-result" aria-live="polite"></div>
+                            <div class="cf-turnstile" data-sitekey="0x4AAAAAAGx1zZ8Wivj7LKSj" data-appearance="interaction-only" data-size="flexible"></div>
+                            <button type="button" id="sp-checkout" class="btn btn-sanipatch" disabled>Checkout securely →</button>
+                            <div id="sp-err" role="alert"></div>
                         </div>
-                        <p style="font-size: 0.85rem; color: var(--dark-gray); margin-top: 15px;">Secure checkout · <a href="#poForm" style="color: var(--primary); font-weight: 600;" onclick="document.getElementById('poForm').classList.add('active'); document.getElementById('poQty').value = '4-10';">4+ kits? Get pallet pricing →</a></p>
+                        <p style="font-size: 0.85rem; color: var(--dark-gray); margin-top: 15px;">Secure checkout by Square · <a href="#poForm" style="color: var(--primary); font-weight: 600;" onclick="document.getElementById('poForm').classList.add('active');">PO, net terms or 13+ kits? Request a quote →</a></p>
                     </div>
                     <div class="order-card">
                         <h3>📄 PO or Pallet Order</h3>
-                        <p>For net terms, or 4+ kits shipped by pallet. We quote freight before you pay.</p>
+                        <p>For a PO with net terms, or 13+ kits shipped by pallet. We quote freight before you pay.</p>
                         <div class="price">$189</div>
                         <button class="btn btn-sanipatch" onclick="document.getElementById('poForm').classList.toggle('active')">Request a Quote →</button>
                         
@@ -424,5 +451,6 @@ window.SC_ADS_LABELS = {
 <script src="js/signup-popup.js" defer></script>
 <script src="/js/chat.js?v=20261215b" defer></script>
 <script src="js/forms.js?v=20261215b" defer></script>
+<script src="js/sanipatch-order.js?v=20261215c" defer></script>
 </body>
 </html>
