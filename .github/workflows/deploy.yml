@@ -12,6 +12,12 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      # One menu and one footer for the whole site: copy _includes/header.html and
+      # _includes/footer.html into every page before upload, so a page copied from
+      # an old post still goes live with the current ones.
+      - name: Apply shared menu and footer
+        run: python3 tools/build-includes.py
+
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
@@ -27,7 +33,7 @@ jobs:
       - name: Upload HTML (1 hour)
         run: |
           aws s3 sync . s3://${{ secrets.AWS_S3_BUCKET }} \
-            --exclude "*" --include "*.html" --exclude ".git/*" --exclude ".github/*" --exclude ".claude/*" \
+            --exclude "*" --include "*.html" --exclude ".git/*" --exclude ".github/*" --exclude ".claude/*" --exclude "_includes/*" \
             --cache-control "public, max-age=3600" \
             --content-type "text/html; charset=utf-8"
 
@@ -62,6 +68,8 @@ jobs:
             --exclude "README.md" \
             --exclude "CLAUDE.md" \
             --exclude ".claude/*" \
+            --exclude "_includes/*" \
+            --exclude "tools/*" \
             --exclude "cloudfront-function.js" \
             --cache-control "public, max-age=3600"
 

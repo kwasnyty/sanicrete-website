@@ -1,0 +1,59 @@
+<!--
+  THE SITE MENU (top nav). Edit it here, nowhere else.
+  tools/build-includes.py copies this into every page's site header,
+  and the deploy runs it. {{root}} becomes "", "../" or "/" by page depth.
+  The script marks the current section's link "active" (blog/ = Blog,
+  products/ = Products, industries/ = Industries, top-level pages = their own link).
+  A page can keep its own menu by adding data-include="custom" to its header tag.
+-->
+    <header class="header">
+        <nav class="nav">
+            <a href="/" class="logo">
+                <img src="{{root}}images/logo.png" alt="SaniCrete" width="200" height="50">
+            </a>
+            <ul class="nav-menu" id="navMenu">
+                <li class="nav-item"><a href="{{root}}about.html" class="nav-link">About</a></li>
+                <li class="nav-item"><a href="{{root}}process.html" class="nav-link">Our Process</a></li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link">Industries <span class="dropdown-arrow">▼</span></a>
+                    <div class="dropdown">
+                        <a href="{{root}}industries/meat-poultry.html">Meat & Poultry Processing</a>
+                        <a href="{{root}}industries/dairy-cheese.html">Dairy & Cheese Production</a>
+                        <a href="{{root}}industries/brewery-beverage.html">Breweries & Beverage</a>
+                        <a href="{{root}}industries/bakery-food.html">Bakeries & Food Manufacturing</a>
+                        <a href="{{root}}industries/confectionary.html">Confectionary</a><a href="{{root}}industries/seafood.html">Seafood Processing</a>
+                        <a href="{{root}}industries/cold-storage.html">Cold Storage & Distribution</a>
+                        <a href="{{root}}industries/pharmaceutical.html">Pharmaceutical & Clean Room</a>
+                        <a href="{{root}}industries/commercial.html">Commercial & Industrial</a>
+                        <a href="{{root}}industries/kitchen.html">Kitchens</a><a href="{{root}}industries/pet-food.html">Pet Food</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link">Products <span class="dropdown-arrow">▼</span></a>
+                    <div class="dropdown">
+                        <a href="{{root}}products/sanicrete-stx.html">SaniCrete STX</a>
+                        <a href="{{root}}products/sanicrete-sl.html">SaniCrete SL</a>
+                        <a href="{{root}}products/sanicrete-hf.html">SaniCrete HF</a>
+                        <a href="{{root}}products/sanicrete-md.html">SaniCrete MD</a>
+                        <a href="{{root}}products/sanicrete-vr.html">SaniCrete VR</a>
+                        <a href="{{root}}products/sanicrete-pc.html">SaniCrete PC</a>
+                        <a href="{{root}}products/sanibulk.html">SaniBulk</a>
+                        <a href="{{root}}products/saniquartz.html">SaniQuartz</a>
+                        <a href="{{root}}products/saniflake.html">SaniFlake</a>
+                        <a href="{{root}}products/sanicoat.html">SaniCoat</a>
+                        <a href="{{root}}products/polished-concrete.html">Polished Concrete</a>
+                        <a href="{{root}}products/sanitary-drains.html">Sanitary Drains</a>
+                    </div>
+                </li>
+                <li class="nav-item"><a href="{{root}}sanipatch.html" class="nav-link sanipatch-link">SaniPatch</a></li>
+                <li class="nav-item"><a href="{{root}}projects.html" class="nav-link">Projects</a></li>
+                <li class="nav-item"><a href="{{root}}careers.html" class="nav-link">Careers</a></li>
+                <li class="nav-item"><a href="{{root}}blog.html" class="nav-link">Blog</a></li>
+                <li class="nav-item"><a href="{{root}}resources.html" class="nav-link">Resources</a></li>
+                <li class="nav-item"><a href="{{root}}contact.html" class="nav-link nav-cta">Get a Quote</a></li>
+            </ul>
+            <button class="mobile-toggle" id="mobileToggle" aria-label="Toggle navigation menu">
+                <span></span><span></span><span></span>
+            </button>
+        </nav>
+    </header>

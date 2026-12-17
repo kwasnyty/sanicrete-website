@@ -37,6 +37,9 @@ Use the thumbnail (above). Add the post to `sitemap.xml` with today's `lastmod`.
 
 `privacy.html`, `sms-terms.html`, `thanks.html`, `404.html`, `inbox.html` and `food-processing/flooring.html` (Google Ads landing page) carry `noindex` and are not in `sitemap.xml`. Keep them that way. Don't block them in robots.txt (Google must be able to see the noindex).
 
-## Footer
+## Menu and footer (shared, never edit per page)
 
-Every page footer has the phone line plus the `footer-social` line (LinkedIn, YouTube, Facebook). Copy it into new pages.
+The top menu lives in `_includes/header.html` and the footer in `_includes/footer.html`. To change either, edit that file and run `python3 tools/build-includes.py`, which copies them into every page (`--check` lists pages that differ, changes nothing). The deploy runs it too, so whatever menu or footer a page has in the repo, the live site gets the shared one.
+- New pages: any `<header class="header">...</header>` and `<footer class="footer">...</footer>` work as placeholders; they are replaced. The current section is highlighted automatically.
+- A page that needs its own menu or footer: add `data-include="custom"` to that tag (only food-processing/flooring.html, the Ads landing page).
+- Don't edit menus or footers page by page; the next deploy overwrites them.
