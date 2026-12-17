@@ -80,3 +80,18 @@ window.scLeadSource = function () {
       (s.q ? ' | ' + s.q : '') + (s.ref && s.ref !== '(none)' && s.src !== s.ref ? ' | from ' + s.ref.slice(0, 120) : '');
   } catch (e) { return ''; }
 };
+
+// LinkedIn Insight Tag (Campaign Manager account 506500106, partner 1131338): every page,
+// so LinkedIn can count site visits and the quote-request conversion (thanks.html?from=quote).
+(function () {
+  try {
+    if (window._sc_li_loaded) return; window._sc_li_loaded = true;
+    window._linkedin_partner_id = '1131338';
+    window._linkedin_data_partner_ids = window._linkedin_data_partner_ids || [];
+    window._linkedin_data_partner_ids.push(window._linkedin_partner_id);
+    if (!window.lintrk) { window.lintrk = function (a, b) { window.lintrk.q.push([a, b]); }; window.lintrk.q = []; }
+    var s = document.createElement('script'); s.type = 'text/javascript'; s.async = true;
+    s.src = 'https://snap.licdn.com/li.lms-analytics/insight.min.js';
+    (document.getElementsByTagName('script')[0] || document.head).parentNode.insertBefore(s, document.getElementsByTagName('script')[0] || null);
+  } catch (e) {}
+})();
