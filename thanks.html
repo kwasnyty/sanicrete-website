@@ -33,11 +33,13 @@
         var fired = false;
         try { fired = sessionStorage.getItem('sc_thanks_fired') === '1'; sessionStorage.setItem('sc_thanks_fired', '1'); } catch (e) {}
         var leadValue = { quote: 300, sanipatch: 100 }[from];
+        window.uetq = window.uetq || []; // Microsoft Ads (UET loads from nav.js and reads this queue)
         if (fired && from !== 'sanipatchorder') {
           // already counted this session
         } else if (leadValue) {
           gtag('event', 'conversion', {'send_to': 'AW-742031087/msd8COO24f0bEO_96eEC', 'value': leadValue, 'currency': 'USD'});
           gtag('event', 'form_submit_lead', {event_category:'lead', event_label: from === 'quote' ? 'contact_form' : 'sanipatch_po', value: leadValue});
+          window.uetq.push('event', from === 'quote' ? 'quote_request' : 'sanipatch_po', {event_category: 'lead', revenue_value: leadValue, currency: 'USD'});
         } else if (from === 'sanipatchorder') {
           // Square sends the buyer here only after payment. Value = kits + shipping saved by sanipatch-order.js.
           try {
@@ -47,6 +49,7 @@
               var txn = q.get('orderId') || q.get('transactionId') || q.get('checkoutId') || ('sp-' + o.at);
               gtag('event', 'conversion', {'send_to': 'AW-742031087/Bf_kCOTp7c4dEO_96eEC', 'value': o.value, 'currency': 'USD', 'transaction_id': txn});
               gtag('event', 'purchase', {transaction_id: txn, value: o.value, currency: 'USD', items: [{item_name: 'SaniPatch kit', item_variant: o.color, quantity: o.kits}]});
+              window.uetq.push('event', 'purchase', {event_category: 'sanipatch', revenue_value: o.value, currency: 'USD', transaction_id: txn});
               localStorage.removeItem('sc_sp_order');
             }
           } catch (e) {}
@@ -262,7 +265,7 @@
             <p>&copy; 2026 SaniCrete. All rights reserved. | <a href="privacy.html">Privacy Policy</a> | 11236 Lemen Industrial, Suite C, Whitmore Lake, MI 48189</p>
         </div>
     </footer>
-    <script src="js/nav.js?v=20261217"></script>
+    <script src="js/nav.js?v=20261217b"></script>
 <!-- SaniCrete conversion tracking -->
 <script>
 function scTrack(action, label, value){

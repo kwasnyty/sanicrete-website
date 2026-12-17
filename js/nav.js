@@ -49,7 +49,7 @@ document.addEventListener('click', function(e) {
 (function () {
   try {
     var q = location.search || '';
-    var paid = /[?&](gclid|gbraid|wbraid|utm_source|utm_medium|li_fat_id|fbclid)=/.test(q);
+    var paid = /[?&](gclid|gbraid|wbraid|msclkid|utm_source|utm_medium|li_fat_id|fbclid)=/.test(q);
     var ext = document.referrer && document.referrer.indexOf(location.host) === -1 ? document.referrer : '';
     var old = null;
     try { old = JSON.parse(localStorage.getItem('sc_src') || 'null'); } catch (e) {}
@@ -59,12 +59,13 @@ document.addEventListener('click', function(e) {
     var p = new URLSearchParams(q), src = '(direct)';
     if (p.get('gclid') || p.get('gbraid') || p.get('wbraid')) src = 'Google Ads';
     else if (/linkedin/i.test(p.get('utm_source') || '') || p.get('li_fat_id')) src = 'LinkedIn Ads';
+    else if (p.get('msclkid') || /^bing$/i.test(p.get('utm_source') || '')) src = 'Microsoft (Bing) Ads';
     else if (p.get('utm_source')) src = p.get('utm_source') + (p.get('utm_medium') ? ' / ' + p.get('utm_medium') : '');
     else if (/google\./i.test(ext)) src = 'Google (organic)';
     else if (/bing\.|duckduckgo|yahoo\./i.test(ext)) src = 'Search (organic)';
     else if (/linkedin\./i.test(ext)) src = 'LinkedIn (organic)';
     else if (ext) src = ext;
-    var keep = ['gclid', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'li_fat_id']
+    var keep = ['gclid', 'msclkid', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'li_fat_id']
       .filter(function (k) { return p.get(k); })
       .map(function (k) { return k + '=' + p.get(k).slice(0, 80); }).join('&');
     localStorage.setItem('sc_src', JSON.stringify({
@@ -95,3 +96,23 @@ window.scLeadSource = function () {
     (document.getElementsByTagName('script')[0] || document.head).parentNode.insertBefore(s, document.getElementsByTagName('script')[0] || null);
   } catch (e) {}
 })();
+
+// Microsoft Advertising UET tag (account G145J5NV, tag 343293933): every page, so Bing ads can
+// count site visits, quote requests and SaniPatch orders (events pushed on thanks.html).
+(function (w, d, t, r, u) {
+  try {
+    if (w._sc_uet_loaded) return; w._sc_uet_loaded = true;
+    var f, n, i;
+    w[u] = w[u] || [];
+    f = function () {
+      var o = { ti: '343293933', enableAutoSpaTracking: true };
+      o.q = w[u]; w[u] = new UET(o); w[u].push('pageLoad');
+    };
+    n = d.createElement(t); n.src = r; n.async = 1;
+    n.onload = n.onreadystatechange = function () {
+      var s = this.readyState;
+      s && s !== 'loaded' && s !== 'complete' || (f(), n.onload = n.onreadystatechange = null);
+    };
+    i = d.getElementsByTagName(t)[0]; (i ? i.parentNode : d.head).insertBefore(n, i || null);
+  } catch (e) {}
+})(window, document, 'script', 'https://bat.bing.com/bat.js', 'uetq');
