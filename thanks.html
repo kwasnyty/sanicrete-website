@@ -33,11 +33,23 @@
         var fired = false;
         try { fired = sessionStorage.getItem('sc_thanks_fired') === '1'; sessionStorage.setItem('sc_thanks_fired', '1'); } catch (e) {}
         var leadValue = { quote: 300, sanipatch: 100 }[from];
-        if (fired) {
+        if (fired && from !== 'sanipatchorder') {
           // already counted this session
         } else if (leadValue) {
           gtag('event', 'conversion', {'send_to': 'AW-742031087/msd8COO24f0bEO_96eEC', 'value': leadValue, 'currency': 'USD'});
           gtag('event', 'form_submit_lead', {event_category:'lead', event_label: from === 'quote' ? 'contact_form' : 'sanipatch_po', value: leadValue});
+        } else if (from === 'sanipatchorder') {
+          // Square sends the buyer here only after payment. Value = kits + shipping saved by sanipatch-order.js.
+          try {
+            var o = JSON.parse(localStorage.getItem('sc_sp_order') || 'null');
+            if (o && Date.now() - o.at < 12 * 3600 * 1000) {
+              var q = new URLSearchParams(location.search);
+              var txn = q.get('orderId') || q.get('transactionId') || q.get('checkoutId') || ('sp-' + o.at);
+              gtag('event', 'conversion', {'send_to': 'AW-742031087/Bf_kCOTp7c4dEO_96eEC', 'value': o.value, 'currency': 'USD', 'transaction_id': txn});
+              gtag('event', 'purchase', {transaction_id: txn, value: o.value, currency: 'USD', items: [{item_name: 'SaniPatch kit', item_variant: o.color, quantity: o.kits}]});
+              localStorage.removeItem('sc_sp_order');
+            }
+          } catch (e) {}
         } else if (from === 'careers') {
           gtag('event', 'careers_application', {event_category:'careers', event_label:'careers_form'});
         } else if (from === 'newsletter') {
@@ -179,6 +191,7 @@
               (function(){
                 var copy = {
                   careers: ['Application Received', 'Thanks for applying. Tyler reads every application personally and will reach out within a few days if it looks like a fit. If you have not heard back in a week, call the office and ask for him.'],
+                  sanipatchorder: ['Order Received', 'Thanks for your SaniPatch order. Kits ship in 1 to 2 business days and you will get a tracking number by email.'],
                   sanipatch: ['PO Request Received', 'Thanks. We will confirm pricing and freight to your ZIP and email you a quote within one business day.'],
                   newsletter: ['You Are Subscribed', 'Thanks for signing up. Watch your inbox for project stories, product updates, and floor maintenance tips.']
                 }[window.SC_THANKS_FROM];

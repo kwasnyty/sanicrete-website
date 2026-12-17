@@ -53,6 +53,8 @@
         .then(function (r) {
           if (r.ok && r.url) {
             try { if (typeof window.scTrack === 'function') window.scTrack('begin_checkout', 'sanipatch', r.shipping + quote.subtotal); } catch (e) {}
+            // Remember the order so thanks.html (Square's redirect after payment) can report the real total to Google Ads.
+            try { localStorage.setItem('sc_sp_order', JSON.stringify({ value: Number(r.shipping) + Number(quote.subtotal), kits: quote.kits, color: color(), at: Date.now() })); } catch (e) {}
             location.href = r.url; return;
           }
           setErr(r.error || 'Checkout isn\'t available right now. Call 734-550-9445.'); go.disabled = false; go.innerHTML = label;
