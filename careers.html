@@ -576,8 +576,9 @@
                             <h3>Hands-On Experience</h3>
                             <p class="form-note">We care about what you've actually done with your hands, not job titles. "None yet" is a fine answer for the installer role.</p>
                             <div class="form-group">
-                                <label for="experience">Years of hands-on trade or construction work</label>
-                                <select id="experience" name="yearsExperience">
+                                <label for="experience">Years of hands-on trade or construction work *</label>
+                                <select id="experience" name="yearsExperience" required>
+                                    <option value="">Select one</option>
                                     <option>None yet</option>
                                     <option>Under 1 year</option>
                                     <option>1 to 2 years</option>
@@ -604,8 +605,8 @@
                                 </div>
                             </div>
                             <div class="form-group">
-                                <label for="machines">Which floor prep machines or tools have you personally run?</label>
-                                <textarea id="machines" name="machinesOperated" placeholder="Walk-behind grinder, hand grinder, shot blaster, scarifier, jackhammer, mixer... brand or model if you know it. Write NONE if you haven't."></textarea>
+                                <label for="machines">Which floor prep machines or tools have you personally run? *</label>
+                                <textarea id="machines" name="machinesOperated" required placeholder="Walk-behind grinder, hand grinder, shot blaster, scarifier, jackhammer, mixer... brand or model if you know it. Write NONE if you haven't."></textarea>
                             </div>
                             <div class="form-group">
                                 <label for="handsOn">Describe your hands-on experience *</label>
@@ -616,8 +617,9 @@
                                 <h4>Foreman applicants</h4>
                                 <div class="form-row">
                                     <div class="form-group">
-                                        <label for="yearsLeading">Years leading a crew</label>
-                                        <select id="yearsLeading" name="yearsLeadingCrews">
+                                        <label for="yearsLeading">Years leading a crew *</label>
+                                        <select id="yearsLeading" name="yearsLeadingCrews" data-foreman-required>
+                                            <option value="">Select one</option>
                                             <option>None</option>
                                             <option>Under 1 year</option>
                                             <option>1 to 3 years</option>
@@ -626,13 +628,13 @@
                                         </select>
                                     </div>
                                     <div class="form-group">
-                                        <label for="crewSize">Largest crew you've run</label>
-                                        <input type="text" id="crewSize" name="largestCrew" placeholder="e.g. 6 guys">
+                                        <label for="crewSize">Largest crew you've run *</label>
+                                        <input type="text" id="crewSize" name="largestCrew" data-foreman-required placeholder="e.g. 6 guys">
                                     </div>
                                 </div>
                                 <div class="form-group">
-                                    <label for="shutdownRun">Describe a shutdown or large pour you ran</label>
-                                    <textarea id="shutdownRun" name="shutdownYouRan" placeholder="Where, how big, what system, how many guys, how the timeline went, what went wrong and how you handled it."></textarea>
+                                    <label for="shutdownRun">Describe a shutdown or large pour you ran *</label>
+                                    <textarea id="shutdownRun" name="shutdownYouRan" data-foreman-required placeholder="Where, how big, what system, how many guys, how the timeline went, what went wrong and how you handled it."></textarea>
                                 </div>
                             </div>
                         </div>
@@ -657,8 +659,9 @@
                             </div>
                             <div class="form-row">
                                 <div class="form-group">
-                                    <label for="startDate">When can you start?</label>
-                                    <select id="startDate" name="startDate">
+                                    <label for="startDate">When can you start? *</label>
+                                    <select id="startDate" name="startDate" required>
+                                        <option value="">Select one</option>
                                         <option>Immediately</option>
                                         <option>2 weeks notice required</option>
                                         <option>About a month</option>
@@ -666,8 +669,8 @@
                                     </select>
                                 </div>
                                 <div class="form-group">
-                                    <label for="heardFrom">How did you hear about us?</label>
-                                    <select id="heardFrom" name="heardFrom">
+                                    <label for="heardFrom">How did you hear about us? *</label>
+                                    <select id="heardFrom" name="heardFrom" required>
                                         <option value="">Select one</option>
                                         <option>Indeed</option>
                                         <option>Referral from a SaniCrete employee</option>
@@ -680,8 +683,8 @@
                                 </div>
                             </div>
                             <div class="form-group">
-                                <label for="workHistory">Recent work history</label>
-                                <textarea id="workHistory" name="workHistory" placeholder="Last few employers, what you did, roughly how long you were there, and why you left."></textarea>
+                                <label for="workHistory">Recent work history *</label>
+                                <textarea id="workHistory" name="workHistory" required placeholder="Last few employers, what you did, roughly how long you were there, and why you left. Write NONE if this would be your first job."></textarea>
                             </div>
                             <div class="form-group">
                                 <label for="additionalInfo">Anything else you want us to know?</label>
@@ -795,7 +798,10 @@
     function prevStep(step) { showStep(step); }
     function toggleForeman() {
         var pos = document.getElementById('position').value;
-        document.getElementById('foremanBlock').classList.toggle('show', /Foreman/.test(pos));
+        var foreman = /Foreman/.test(pos);
+        document.getElementById('foremanBlock').classList.toggle('show', foreman);
+        // foreman questions are required only when the foreman job is picked
+        document.querySelectorAll('[data-foreman-required]').forEach(function (el) { el.required = foreman; });
         document.getElementById('formSubject').value = 'Careers application: ' + (pos || 'unspecified');
     }
     function presetPosition(which) {
@@ -840,6 +846,8 @@
     // Formspree labels each answer with the field's name attribute. Right before the
     // browser builds the POST body, swap the short code names for the numbered full
     // question text so the notification email reads like the questionnaire.
+    // The server (sanicrete-backend src/forms.mjs, careers.required) checks for these labels:
+    // rename a question here and update it there too, or real applications land in Spam.
     var QUESTION_LABELS = {
         firstName: '01. First name',
         lastName: '02. Last name',

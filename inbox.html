@@ -342,6 +342,12 @@ main{flex:1;min-height:0;position:relative}
 .flist{display:grid;gap:12px}
 .fcard{background:#fff;border:1px solid var(--line);border-radius:var(--r-lg);padding:18px;display:flex;gap:16px;box-shadow:var(--sh-1)}
 .fcard.spam{opacity:.8;background:#FCFCFD}
+.fcard .fnote{font-size:12.5px;color:var(--muted);margin-top:8px}
+.hidbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 16px;background:#F1F5F9;border-bottom:1px solid var(--line);font-size:13.5px;color:#334155}
+.hidbar[hidden]{display:none}
+.hidbar>span{flex:1 1 200px;min-width:0}
+.hidbar .btn{margin-left:auto;flex:none}
+.hidbar>svg{flex:none}
 .ftile{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none}
 .ftile.t-quote{background:#DBEAFE;color:#1E40AF}
 .ftile.t-sanipatch{background:#E0E7FF;color:#3730A3}
@@ -349,7 +355,8 @@ main{flex:1;min-height:0;position:relative}
 .ftile.t-spam{background:#F1F5F9;color:#64748B}
 .ftile.t-other{background:#F1F5F9;color:#334155}
 .fbody{flex:1;min-width:0}
-.fhead{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.fhead{display:flex;gap:6px 10px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.fhead>.chip{flex:none}
 .fhead h3{font-size:16px;font-weight:700;overflow-wrap:anywhere}
 .fsub{font-size:13px;color:var(--muted);margin-top:2px;overflow-wrap:anywhere}
 .fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 20px;margin:14px 0 0}
@@ -593,6 +600,9 @@ main{flex:1;min-height:0;position:relative}
     okCircle: '<circle cx="12" cy="12" r="10"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
     inbox: '<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',
     globe: '<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
+    eyeOff: '<path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.4 10.4 0 0 1 12 5c7 0 10 7 10 7a13.2 13.2 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.5 13.5 0 0 0 2 12s3 7 10 7a9.7 9.7 0 0 0 5.39-1.61"/><path d="M2 2l20 20"/>',
+    eye: '<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>',
+    reply: '<path d="M9 17l-5-5 5-5"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/>',
     hand: '<path d="M18 11V6a2 2 0 0 0-4 0v5M14 10V4a2 2 0 0 0-4 0v6M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>'
   };
   function ic(n, s) { s = s || 18; return '<svg class="ic" width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (P[n] || '') + '</svg>'; }
@@ -630,6 +640,7 @@ main{flex:1;min-height:0;position:relative}
   function mailHref(e, subj) { return 'mailto:' + encodeURIComponent(e).replace(/%40/g, '@') + (subj ? '?subject=' + encodeURIComponent(subj) : ''); }
   // Plain mailto: opens the computer's default mail app (set Outlook as default to use it).
   function mailAttr(e, subj) { return 'href="' + esc(mailHref(e, subj)) + '"'; }
+  function md(iso) { var d = new Date(iso); return (d.getMonth() + 1) + '/' + d.getDate(); }
   function plural(n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); }
 
   var REASONS = {
@@ -688,6 +699,7 @@ main{flex:1;min-height:0;position:relative}
   function handNoReply(c) { return !!c.handoff && (!c.lastTeamAt || ms(c.lastTeamAt) < ms(c.handoff.at)); }
   function claimedByOther(c) { return !!c.claimedByEmail && !isMe(c.claimedByEmail); }
   function section(c) {
+    if (c.hidden) return 'hidden';
     var engaged = !!c.handoff || c.status === 'live' || !!c.lastTeamAt || !!c.claimedByEmail;
     if (engaged && !claimedByOther(c) && (handNoReply(c) || c.unread)) return 'needs';
     if (engaged) return 'progress';
@@ -697,9 +709,9 @@ main{flex:1;min-height:0;position:relative}
   function sortNeeds(a, b) { var u = (isUrgent(b) ? 1 : 0) - (isUrgent(a) ? 1 : 0); if (u) return u; return ms(waitSince(a)) - ms(waitSince(b)); }
   function sortRecent(a, b) { return ms(b.updatedAt) - ms(a.updatedAt); }
   function grouped(list) {
-    var g = { needs: [], progress: [], bot: [] };
+    var g = { needs: [], progress: [], bot: [], hidden: [] };
     list.forEach(function (c) { g[section(c)].push(c); });
-    g.needs.sort(sortNeeds); g.progress.sort(sortRecent); g.bot.sort(sortRecent);
+    g.needs.sort(sortNeeds); g.progress.sort(sortRecent); g.bot.sort(sortRecent); g.hidden.sort(sortRecent);
     return g;
   }
   function reasonChip(c) { var r = reason(c); return r ? chip(r[1], esc(r[0])) : ''; }
@@ -715,6 +727,8 @@ main{flex:1;min-height:0;position:relative}
     if (isMe(c.claimedByEmail)) return chip('mine', ic('check', 12) + 'You have this');
     return chip('claim', ic('userCheck', 12) + esc(c.claimedBy || 'Someone') + ' has this');
   }
+  function repliedChip(c) { return c.lastTeamAt && c.lastTeamBy ? chip('gray', ic('reply', 12) + esc(c.lastTeamBy) + ' replied ' + md(c.lastTeamAt), 'Last team reply ' + fmtFull(c.lastTeamAt)) : ''; }
+  function hiddenChip(c) { return c.hidden ? chip('gray', ic('eyeOff', 12) + 'Hidden' + (c.hiddenBy ? ' by ' + esc(c.hiddenBy) : ''), c.hiddenAt ? 'Hidden ' + fmtFull(c.hiddenAt) : '') : ''; }
   function waitChip(c) {
     var w = waitSince(c); if (!w) return '';
     var m = (Date.now() - ms(w)) / 60000, cls = m > 120 ? 'wait red' : m > 30 ? 'wait amber' : 'wait';
@@ -898,8 +912,9 @@ main{flex:1;min-height:0;position:relative}
   function renderFilters() {
     var el = $('filters'); if (!el) return;
     var g = grouped(S.chats);
-    var defs = [['needs', 'Needs you', g.needs.length], ['progress', 'In progress', g.progress.length], ['bot', 'Bot handled', g.bot.length], ['all', 'All', S.chats.length]];
-    var h = defs.map(function (d) { return '<button type="button" data-f="' + d[0] + '" aria-pressed="' + (S.filter === d[0]) + '"' + (S.chatsLoaded ? ' title="' + d[1] + ': ' + d[2] + '"' : '') + (d[0] === 'needs' && d[2] ? ' class="hot"' : '') + '>' + d[1] + (S.chatsLoaded && d[0] === 'needs' && d[2] ? ' <span class="n">' + d[2] + '</span>' : '') + '</button>'; }).join('');
+    var defs = [['needs', 'Needs you', g.needs.length], ['progress', 'In progress', g.progress.length], ['bot', 'Bot handled', g.bot.length], ['all', 'All', S.chats.length - g.hidden.length]];
+    if (g.hidden.length || S.filter === 'hidden') defs.push(['hidden', 'Hidden', g.hidden.length]);
+    var h = defs.map(function (d) { var cnt = d[0] === 'needs' || d[0] === 'hidden'; return '<button type="button" data-f="' + d[0] + '" aria-pressed="' + (S.filter === d[0]) + '"' + (S.chatsLoaded ? ' title="' + d[1] + ': ' + d[2] + '"' : '') + (d[0] === 'needs' && d[2] ? ' class="hot"' : '') + '>' + d[1] + (S.chatsLoaded && cnt && d[2] ? ' <span class="n">' + d[2] + '</span>' : '') + '</button>'; }).join('');
     if (S.sig.filters !== h) { el.innerHTML = h; S.sig.filters = h; }
   }
   function rowHTML(c) {
@@ -907,7 +922,7 @@ main{flex:1;min-height:0;position:relative}
     var chips = urgentChip(c) + reasonChip(c);
     if (c.status === 'live' && !(c.claimedByEmail && c.claimedByEmail === c.liveByEmail)) chips += statusChip(c, true);
     else if (!c.handoff && c.status !== 'live') chips += statusChip(c, true);
-    chips += claimChip(c);
+    chips += claimChip(c) + repliedChip(c) + hiddenChip(c);
     if (sec === 'needs') chips += waitChip(c);
     var label = nm + (k.company ? ', ' + k.company : '') + (u ? ', urgent' : '') + (c.unread ? ', unread' : '');
     return '<a href="#chat=' + esc(c.id) + '" data-id="' + esc(c.id) + '" class="row' + (u ? ' urgent' : '') + (c.unread ? ' unread' : '') + (c.id === S.current ? ' sel' : '') + '" aria-label="' + esc(label) + '"' + (c.id === S.current ? ' aria-current="true"' : '') + '>' +
@@ -932,6 +947,7 @@ main{flex:1;min-height:0;position:relative}
     }
     if (q || S.filter === 'all') {
       sect('needs', 'Needs you', g.needs); sect('progress', 'In progress', g.progress); sect('bot', 'Bot handled', g.bot);
+      if (q) sect('hidden', 'Hidden', g.hidden);
       if (!h) h = q ? '<div class="state"><div class="si">' + ic('search', 24) + '</div><h3>No matches</h3><p>Nothing matches “' + esc(S.q.trim()) + '”. Try a name, company or email.</p></div>'
         : '<div class="state"><div class="si navy">' + ic('chat', 24) + '</div><h3>No chats yet</h3><p>When someone opens the chat on sanicrete.com, it shows up here.</p></div>';
     } else {
@@ -939,6 +955,7 @@ main{flex:1;min-height:0;position:relative}
       h = list.map(function (c) { ids.push(c.id); return rowHTML(c); }).join('');
       if (!list.length) {
         if (S.filter === 'needs') h = '<div class="state"><div class="si good">' + ic('okCircle', 28) + '</div><h3>You’re all caught up.</h3><p>The bot is handling everything else.' + (g.progress.length ? ' ' + plural(g.progress.length, 'chat') + ' in progress with the team.' : '') + '</p><button class="btn" type="button" data-act="filter-all">See all chats</button></div>';
+        else if (S.filter === 'hidden') h = '<div class="state"><div class="si">' + ic('eyeOff', 24) + '</div><h3>Nothing hidden</h3><p>Chats you hide as junk show up here, in case you need one back.</p><button class="btn" type="button" data-act="filter-all">See all chats</button></div>';
         else if (S.filter === 'progress') h = '<div class="state"><div class="si">' + ic('userCheck', 24) + '</div><h3>Nothing in progress</h3><p>Chats someone has picked up or is live in show up here.</p></div>';
         else h = '<div class="state"><div class="si">' + ic('bot', 24) + '</div><h3>No bot-only chats</h3><p>Chats the bot answered on its own show up here.</p></div>';
       }
@@ -1054,7 +1071,7 @@ main{flex:1;min-height:0;position:relative}
       '<button class="iconbtn back" type="button" data-act="back" aria-label="Back to chats">' + ic('back', 26) + '</button>' +
       '<span class="av sk" style="width:40px;height:40px;border-radius:50%"></span><div class="ctitle"><div class="sk l" style="width:160px;height:16px"></div><div class="sk l" style="width:240px;margin-top:8px"></div></div>' +
       '<div class="cactions"></div><button class="iconbtn det" type="button" data-act="details" aria-label="Details" aria-pressed="false">' + ic('panel', 20) + '</button></div>' +
-      '<div class="cbody"><div class="cmain"><div class="lead" id="lead"></div>' +
+      '<div class="cbody"><div class="cmain"><div class="hidbar" id="hidbar" hidden></div><div class="lead" id="lead"></div>' +
       '<div class="trwrap"><div class="tr" id="tr" role="log" aria-live="polite" aria-label="Conversation" tabindex="0">' +
       '<div style="margin-top:auto"></div><div class="msg visitor"><div class="sk" style="width:220px;height:40px;border-radius:18px"></div></div><div class="msg bot"><div class="sk" style="width:280px;height:58px;border-radius:18px"></div></div><div class="msg visitor"><div class="sk" style="width:160px;height:40px;border-radius:18px"></div></div></div>' +
       '<button class="newpill" id="newpill" type="button" data-act="newpill" hidden>New message ' + ic('down', 15) + '</button></div>' +
@@ -1103,21 +1120,28 @@ main{flex:1;min-height:0;position:relative}
     var liveLabel = live && c.liveByEmail && !isMe(c.liveByEmail) ? esc(c.liveBy) + ' is live' : 'You’re live';
     var primary = k.phone ? '<a class="btn primary primary-c" href="' + telHref(k.phone) + '">' + ic('phone', 16) + 'Call</a>' : k.email ? '<a class="btn primary primary-c" ' + mailAttr(k.email, 'Your SaniCrete website chat') + '>' + ic('mail', 16) + 'Email</a>' : '';
     var sub = ['From ' + sourceName(c.referrer), c.page ? 'started on ' + pageTitle(c.page) : '', fmtFull(c.createdAt)].filter(Boolean).join(' · ');
-    var chips = urgentChip(c) + reasonChip(c) + claimChip(c);
+    var chips = urgentChip(c) + reasonChip(c) + claimChip(c) + repliedChip(c);
+    var hideBtn = '<button class="iconbtn hidebtn" type="button" data-act="' + (c.hidden ? 'unhide' : 'hide') + '" aria-label="' + (c.hidden ? 'Unhide this chat' : 'Hide this chat (junk)') + '" title="' + (c.hidden ? 'Unhide this chat' : 'Hide this chat (junk). It leaves the list for everyone; you can bring it back from Hidden.') + '">' + ic(c.hidden ? 'eye' : 'eyeOff', 20) + '</button>';
     var head =
       '<button class="iconbtn back" type="button" data-act="back" aria-label="Back to chats">' + ic('back', 26) + '</button>' + avatar(c) +
       '<div class="ctitle"><div class="cname"><h2>' + esc(displayName(c)) + '</h2>' + (k.company && k.name ? '<span class="cco">' + esc(k.company) + '</span>' : '') + (chips ? '<span class="cchips">' + chips + '</span>' : '') + '</div>' +
       '<div class="csub" title="' + esc(sub) + '">' + esc(sub) + '</div></div>' +
       '<div class="cactions"><div class="seg" role="group" aria-label="Who answers this chat"><button type="button" data-act="bot-on" aria-pressed="' + !live + '" aria-label="Bot answering">' + ic('bot', 15) + '<span class="lf">Bot answering</span><span class="ls">Bot</span></button><button type="button" class="live" data-act="bot-off" aria-pressed="' + live + '" aria-label="' + esc(liveLabel) + '">' + (live ? '<i class="pulse"></i>' : ic('user', 15)) + '<span class="lf">' + liveLabel + '</span><span class="ls">Live</span></button></div>' +
-      claim + primary + '</div>' +
+      claim + primary + hideBtn + '</div>' +
       '<button class="iconbtn det" type="button" data-act="details" aria-label="' + (isMobile() ? 'Show details' : 'Toggle details panel') + '" aria-pressed="' + $('conv').classList.contains('side-open') + '">' + ic(isMobile() ? 'info' : 'panel', 22) + '</button>';
     if (S.sig.head !== head) { $('chead').innerHTML = head; S.sig.head = head; }
+    var hb = $('hidbar');
+    if (hb) {
+      var hbh = c.hidden ? ic('eyeOff', 16) + '<span>Hidden' + (c.hiddenBy ? ' by ' + esc(c.hiddenBy) : '') + (c.hiddenAt ? ' on ' + md(c.hiddenAt) : '') + '. It’s out of the list and the counts, and the team gets no alerts from it.</span><button class="btn sm" type="button" data-act="unhide">' + ic('eye', 15) + 'Unhide</button>' : '';
+      if (S.sig.hid !== hbh) { hb.innerHTML = hbh; S.sig.hid = hbh; }
+      hb.hidden = !c.hidden;
+    }
     // lead card (phones)
     var sum = (c.handoff && c.handoff.summary) || '';
     var lead =
       '<div class="lt">' + avatar(c) + '<div class="min0"><div class="ln">' + esc(displayName(c)) + '</div><div class="lc">' + esc([k.company, c.location || k.location].filter(Boolean).join(' · ') || (k.name ? '' : 'Website visitor')) + '</div></div>' +
       '<button class="iconbtn" type="button" data-act="lead-toggle" aria-label="Collapse summary"><span class="chev-i" style="display:flex">' + ic('chevUp', 20) + '</span></button></div>' +
-      '<div class="lchips">' + urgentChip(c) + reasonChip(c) + statusChip(c) + claimChip(c) + (section(c) === 'needs' ? waitChip(c) : '') + '</div>' +
+      '<div class="lchips">' + urgentChip(c) + reasonChip(c) + statusChip(c) + claimChip(c) + repliedChip(c) + (section(c) === 'needs' ? waitChip(c) : '') + '</div>' +
       (sum ? '<p class="lsum">' + esc(sum) + '</p>' : '') +
       (k.phone || k.email ? '<div class="lcta">' + (k.phone ? '<a class="btn primary" href="' + telHref(k.phone) + '">' + ic('phone', 18) + 'Call</a>' : '') + (k.email ? '<a class="btn" ' + mailAttr(k.email, 'Your SaniCrete website chat') + '>' + ic('mail', 18) + 'Email</a>' : '') + '</div>'
         : '<div class="lnone">No phone or email yet. Ask for one in the chat.</div>');
@@ -1393,7 +1417,35 @@ main{flex:1;min-height:0;position:relative}
         more.hidden = !open; el.textContent = open ? 'Show fewer' : el.dataset.label; el.setAttribute('aria-expanded', String(open)); break;
       case 'retry-forms': S.formsErr = null; renderForms(); loadForms(); break;
       case 'retry-stats': loadStats(); break;
+      case 'hide': hideChat(S.current, true); break;
+      case 'unhide': hideChat(S.current, false); break;
+      case 'fspam': case 'fnotspam': case 'freplied': case 'funreplied': markForm(el.dataset.id, a.slice(1), el); break;
     }
+  }
+
+  // Hide = junk: out of the list (kept under Hidden), out of the counts, no alerts. Shared with the whole team.
+  function hideChat(id, hide) {
+    var c = chatById(id) || (S.detail && S.detail.chat.id === id ? S.detail.chat : null); if (!id || !c) return;
+    var was = { hidden: !!c.hidden, hiddenBy: c.hiddenBy || null, hiddenAt: c.hiddenAt || null, unread: !!c.unread };
+    patchChat(id, hide ? { hidden: true, hiddenBy: S.me.name, hiddenAt: new Date().toISOString(), unread: false } : { hidden: false, hiddenBy: null, hiddenAt: null });
+    if (hide && id === S.current) closeChat();
+    api('POST', '/chat/' + id + '/' + (hide ? 'hide' : 'unhide'), {}).then(function () {
+      toast(hide ? 'Chat hidden for everyone. It’s under Hidden if you need it.' : 'Chat is back in the list.', { icon: hide ? 'eyeOff' : 'eye', action: hide ? { label: 'Undo', fn: function () { hideChat(id, false); } } : null });
+      loadList();
+    }).catch(function (e) { if (e.auth) return; patchChat(id, was); toast('Couldn’t ' + (hide ? 'hide' : 'unhide') + ' this chat: ' + e.message, { err: true }); });
+  }
+
+  // Forms: spam / not spam override the automatic check; "replied" stamps who answered (replies go out by email).
+  function markForm(id, action, el) {
+    var f = (S.forms || []).filter(function (x) { return x.id === id; })[0]; if (!f) return;
+    if (el) el.disabled = true;
+    api('POST', '/form/' + id + '/' + action, {}).then(function (r) {
+      if (r.form) Object.assign(f, r.form);
+      var msg = { spam: 'Moved to Spam.', notspam: 'Moved out of Spam.', replied: 'Marked as replied.', unreplied: 'Replied mark removed.' }[action];
+      var undo = { spam: 'notspam', notspam: 'spam', replied: 'unreplied' }[action];
+      toast(msg, { icon: action === 'spam' ? 'shield' : 'check', action: undo ? { label: 'Undo', fn: function () { markForm(id, undo); } } : null });
+      updateCounts(); renderForms();
+    }).catch(function (e) { if (e.auth) return; if (el) el.disabled = false; toast('Couldn’t update this form: ' + e.message, { err: true }); });
   }
 
   // ---------- forms ----------
@@ -1443,15 +1495,22 @@ main{flex:1;min-height:0;position:relative}
     function cell(a) { var val = String(a[1]), wide = val.length > 60 || /message|comment|details|describe|notes/i.test(a[0]); return '<div' + (wide ? ' class="wide"' : '') + '><dt>' + esc(a[0]) + '</dt><dd>' + linkify(val) + '</dd></div>'; }
     var firstN = answers.slice(0, 4), rest = answers.slice(4), subj = f.subject && f.subject !== title ? f.subject : '';
     var label = 'Show all ' + answers.length + ' answers';
+    var note = f.spam ? (f.spamBy ? 'Marked as spam by ' + f.spamBy + '.' : 'Caught by the spam check: ' + f.spam + '.') : f.notSpamBy ? 'Moved out of Spam by ' + f.notSpamBy + ' (the spam check said: ' + f.autoSpam + ').' : '';
+    var replied = f.repliedBy ? chip('green', ic('reply', 12) + esc(f.repliedBy) + ' replied ' + md(f.repliedAt), 'Marked replied ' + fmtFull(f.repliedAt)) : '';
+    var idA = ' data-id="' + esc(f.id) + '"';
+    var marks = f.spam ? '<button class="btn sm" type="button" data-act="fnotspam"' + idA + '>' + ic('okCircle', 15) + 'Not spam</button>'
+      : (f.repliedBy ? '<button class="btn sm" type="button" data-act="funreplied"' + idA + ' title="Remove the replied mark">' + ic('x', 15) + 'Undo replied</button>' : '<button class="btn sm" type="button" data-act="freplied"' + idA + '>' + ic('check', 15) + 'Mark replied</button>') +
+        '<button class="btn sm" type="button" data-act="fspam"' + idA + ' title="Move to Spam. Out of the counts; undo from the Spam tab.">' + ic('shield', 15) + 'Spam</button>';
     return '<article class="fcard' + (f.spam ? ' spam' : '') + '"><div class="ftile t-' + type + '">' + ic(f.spam ? 'shield' : t[1], 22) + '</div><div class="fbody">' +
-      '<div class="fhead"><div class="min0"><h3>' + esc(title) + '</h3><div class="fsub">' + esc(t[0]) + ' · ' + esc(fmtFull(f.createdAt)) + (subj ? ' · ' + esc(subj) : '') + '</div></div>' + (f.spam ? chip('red', ic('shield', 12) + 'Spam', String(f.spam)) : '') + '</div>' +
+      '<div class="fhead"><div class="min0"><h3>' + esc(title) + '</h3><div class="fsub">' + esc(t[0]) + ' · ' + esc(fmtFull(f.createdAt)) + (subj ? ' · ' + esc(subj) : '') + '</div></div>' + (f.spam ? chip('red', ic('shield', 12) + 'Spam', String(f.spam)) : replied) + '</div>' +
+      (note ? '<div class="fnote">' + esc(note) + '</div>' : '') +
       (firstN.length ? '<dl class="fgrid">' + firstN.map(cell).join('') + '</dl>' : '') +
       (rest.length ? '<dl class="fgrid fmore" hidden>' + rest.map(cell).join('') + '</dl>' : '') +
       '<div class="factions">' + (rest.length ? '<button class="linkbtn" type="button" data-act="fmore" data-label="' + esc(label) + '" aria-expanded="false">' + esc(label) + '</button>' : '<span style="margin-right:auto"></span>') +
       (f.uploads ? chip('gray', ic('camera', 12) + plural(f.uploads, 'photo') + ' · in the email') : '') +
       (phone && !f.spam ? '<a class="btn sm" href="' + telHref(phone) + '">' + ic('phone', 15) + 'Call</a>' : '') +
       (f.replyTo && !f.spam ? '<a class="btn sm primary" ' + mailAttr(f.replyTo, 'Re: ' + (f.subject || 'your SaniCrete request')) + '>' + ic('mail', 15) + 'Reply</a>' : '') +
-      '</div></div></article>';
+      marks + '</div></div></article>';
   }
 
   // ---------- stats ----------
