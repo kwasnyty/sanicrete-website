@@ -77,7 +77,7 @@
       if (e.defaultPrevented || form.__scSending) return;   // page validation said no, or already handled
       hidden(form, '_t', String(Date.now() - loadedAt));
       hidden(form, '_page', location.href);
-      try { hidden(form, '_ref', sessionStorage.getItem('sc_ref') || ''); } catch (err) {}
+      try { hidden(form, '_ref', (window.scLeadSource && window.scLeadSource()) || sessionStorage.getItem('sc_ref') || ''); } catch (err) {}
 
       var inputs = Array.prototype.filter.call(form.querySelectorAll('input[type=file]'), function (i) { return i.files && i.files.length; });
       var needToken = !window.SC_TURNSTILE_OFF && form.querySelector('.cf-turnstile') && !tokenOf(form);
