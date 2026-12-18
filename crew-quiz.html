@@ -323,7 +323,7 @@
     Array.prototype.forEach.call(form.querySelectorAll('.cq-q input'), function (r) { r.disabled = true; });
   });
   // Coming back with the Back button: make the answers usable again.
-  addEventListener('pageshow', function () { Array.prototype.forEach.call(form.querySelectorAll('.cq-q input'), function (r) { r.disabled = false; }); });
+  addEventListener('pageshow', function (e) { if (e.persisted) Array.prototype.forEach.call(form.querySelectorAll('.cq-q input'), function (r) { r.disabled = false; }); });
 })();
 </script>
 
@@ -345,6 +345,7 @@ window.SC_ADS_LABELS = {
   email_signup:     '',                        // <-- paste "Email Signup" label
   form_submit_lead: ''                         // <-- paste "Form Submit" label
 };
+</script>
 <script src="js/forms.js?v=20261216a" defer></script>
 </body>
 </html>
